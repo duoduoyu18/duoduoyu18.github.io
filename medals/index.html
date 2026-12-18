@@ -326,9 +326,7 @@ function toggle(){
  velocity=[0,0,0];target=1-target;
  $('stage').setAttribute('aria-label',(target?'轻点收合':'轻点展开')+'，拖动旋转，回车开合');
  indicator();
- for(const n of [6,7])if(!pics[n]){
-   const im=pics[n]=new Image();im.onload=wake;im.src=n+'.webp'
- }
+ for(const n of [6,7])photo(n,'high');
  wake()
 }
 shapes[6]=[370,376,'M7 185A177 181 0 1 0 361 185A177 181 0 1 0 7 185 M123 183 Q140 140 177 115 Q228 129 246 172 Q234 216 187 240 Q143 224 123 183'];
@@ -500,8 +498,78 @@ function edgeBand(c,n,w,h,depth,spec,sign){
 }
 
 
+
+const versions={"1":"267e40f41e0f","2":"f14c4d283389","4":"943058d21bd9","5":"f8ed0e4c8562","6":"f6910546d257","7":"4a8c26ff3232","101":"b6d24614dc81","102":"09d0ef67c436","104":"8acef43c98ad","105":"6f8976c67862","107":"2136f723c0a7","108":"622d8b84f807","110":"23caef180e3e","111":"fb21e40fd2eb","113":"d48f401982b9","114":"844630dd2b53","119":"53c23e748840","120":"d825dd88659b","122":"67407c73302d","123":"65f44dfdc253","125":"be1aba5d9bbe","126":"d3e61c78412a","128":"6f27675091f6","129":"9ec097fa7c8a","131":"1734bea11f74","132":"49b71f6b6d0d","134":"e104793367d4","135":"c133c1fadf34","139":"b5bc1cd06b08","140":"9171c26246a0","142":"79ffcc39054b","144":"d727f0fa3025","146":"290055a3e2a7","147":"17f59c5b9a25"};
+const previews={},pending=new Map(),net=navigator.connection;
+const limited=()=>net?.saveData||/2g/.test(net?.effectiveType||'');
+const cacheReady=(async()=>{
+ try{
+  if(location.protocol!=='https:'||!window.caches)return;
+  const cache=await caches.open('duoduo-medals-v1');
+  const valid=new Set(Object.keys(versions).map(n=>asset(n)));
+  cache.keys().then(keys=>Promise.all(keys.filter(k=>!valid.has(k.url)).map(k=>cache.delete(k)))).catch(()=>{});
+  return cache;
+ }catch{}
+})();
+function asset(n){return new URL(n+'.webp?v='+versions[n],location.href).href}
+function photo(n,priority='low'){
+ if(pending.has(n))return pending.get(n);
+ if(pics[n]?.naturalWidth)return Promise.resolve(true);
+ const task=(async()=>{
+  const url=asset(n),im=new Image();im.fetchPriority=priority;im.decoding='async';
+  let blobURL,cache,write;
+  try{
+   cache=await cacheReady;
+   if(cache){
+    const hit=await cache.match(url);
+    const res=hit||await fetch(url,{priority});
+    if(!res.ok)throw Error('image');
+    if(!hit)write=res.clone();
+    blobURL=URL.createObjectURL(await res.blob());
+   }
+   im.src=blobURL||url;await im.decode();
+   if(write)cache.put(url,write).catch(()=>{});
+  }catch{
+   if(cache)cache.delete(url).catch(()=>{});
+   try{im.src=url;await im.decode()}catch{return false}
+  }finally{if(blobURL)URL.revokeObjectURL(blobURL)}
+  pics[n]=im;wake();return true;
+ })().finally(()=>pending.delete(n));
+ pending.set(n,task);return task;
+}
+let generation=0;
+async function prepare(kind,pos){
+ const turn=++generation,n=faceOf(kind);
+ if(!previews[n]){
+  const small=previews[n]=new Image();small.onload=wake;small.src=thumbURLs[n];
+ }
+ if(!await photo(n,'high')||turn!==generation)return;
+ await photo(reverseOf(kind));
+ if(turn!==generation||limited())return;
+ const order=items.map((_,i)=>i).filter(i=>i!==pos).sort((a,b)=>Math.abs(a-pos)-Math.abs(b-pos));
+ for(let j=0;j<order.length;j++){
+  if(j>=2&&(!active||net?.effectiveType!=='4g'||net?.downlink<5||net?.rtt>180))break;
+  await new Promise(resolve=>setTimeout(resolve,j<2?160:1000));
+  if(turn!==generation||limited()||document.hidden)return;
+  const k=items[order[j]].kind;
+  if(k!=null){
+   if(j<2){
+    const bib=new Image();bib.fetchPriority='low';bib.src='bib-'+k+'.webp';
+   }
+   await photo(faceOf(k));
+  }
+ }
+}
+function preview(){
+ const n=faceOf(race),im=previews[n];
+ if(!im?.naturalWidth)return;
+ ctx.save();ctx.resetTransform();ctx.clearRect(0,0,880,880);ctx.setTransform(2,0,0,2,440,418);
+ if(n===132)ctx.drawImage(buttons[index].querySelector('canvas'),-145,-140,290,280);
+ else{const [w,h]=shapes[n];ctx.translate(-169,-169);ctx.scale(338/w,338/h);ctx.clip(paths[n],'evenodd');ctx.drawImage(im,0,0,w,h)}
+ ctx.restore();
+}
 function render(){if(only)return;
- const rev=R[8]<0,n=rev?reverseOf(race):faceOf(race),img=pics[n];if(!img?.naturalWidth)return;
+ const rev=R[8]<0,n=rev?reverseOf(race):faceOf(race),img=pics[n];if(!img?.naturalWidth){if(!rev)preview();return}
  if(back===null||back!==rev&&Math.abs(R[8])>.11){back=rev;details(rev)}
  let [w,h]=shapes[n],c=ctx,sign=rev?-1:1,spec=sideSpec[race],depth=spec?.[0]||10;
  c.resetTransform();c.clearRect(0,0,880,880);c.setTransform(2,0,0,2,440,418);
@@ -539,7 +607,7 @@ function details(s){
 function indicator(){
  document.querySelector('.foldline').style.setProperty('--up',target?'-30px':'0px');const b=$('fold');b.hidden=race!==1&&!special();if(english){b.querySelector('span').textContent=race===135?'Spin ring':special()?'Flip core':target?'Close':'Open';return}b.setAttribute('aria-expanded',String(!!target));b.querySelector('span').textContent=race===135?'转动白环':special()?'转动内芯':target?'合上':'展开';
 }
-function select(i){race=i;centerAngle=centerGoal=0;spread=target=0;tap=null;indicator();stage.setAttribute('aria-label',i===1?'轻点展开，拖动旋转，回车开合':i===135?'轻点转动白环，拖动旋转整枚奖牌':special()?'轻点转动内芯，拖动旋转整枚奖牌':'拖动中心翻转，沿外圈旋转，双击复位');drag=null;velocity=[0,0,0];R=identity();rest=0;energy=0;back=null;ctx.clearRect(-220,-209,880,880);$('detail').classList.toggle('hide',false);details(false);if(!only)for(const n of [faceOf(i),reverseOf(i)])if(!pics[n]){let img=pics[n]=new Image;img.onload=wake;img.src=n+'.webp'}wake()}
+function select(i){race=i;centerAngle=centerGoal=0;spread=target=0;tap=null;indicator();stage.setAttribute('aria-label',i===1?'轻点展开，拖动旋转，回车开合':i===135?'轻点转动白环，拖动旋转整枚奖牌':special()?'轻点转动内芯，拖动旋转整枚奖牌':'拖动中心翻转，沿外圈旋转，双击复位');drag=null;velocity=[0,0,0];R=identity();rest=0;energy=0;back=null;ctx.clearRect(-220,-209,880,880);$('detail').classList.toggle('hide',false);details(false);if(!only)prepare(i,index);wake()}
 const nav=document.querySelector('nav'),main=document.querySelector('main'),items=[{"date":"2023.04.22","kind":102,"km":"约5 km","city":"思明校区","name":"“健康厦大102”环校跑活动","stops":"演武田径场 群贤路 芙蓉路 海滨路 凌云隧道 厦大花圃 思源谷水库 凌云路 大南路 博学路 群贤路 演武田径场","path":"M214 177L184 173Q159 174 161 194L156 228Q161 250 189 240L200 228L218 187L213 167L188 155Q180 154 173 171L161 188L180 130Q185 126 195 133L266 184L316 199L371 201L452 188Q462 188 471 198L535 257Q547 296 561 301L591 315Q601 319 609 361Q616 371 635 370L710 349L742 361L779 357L884 380L893 357L908 359L914 341L903 330L858 325L847 302L820 291L800 272L794 247L810 212L795 165L767 120L736 119L702 98Q681 71 651 83L595 89Q564 97 581 114L612 132Q617 153 590 137L562 119Q513 106 511 92L507 72L465 51L440 34L361 0L340 48L274 183L250 173L218 169L214 177"},{"date":"2024.04.14","kind":105,"km":"7 km","city":"翔安校区","name":"厦门大学首届半程马拉松赛暨校庆环校跑活动","stops":"翔安校区南侧 东侧运动场 沙美公园方向 校园中部 西侧环路 信息学院东侧 翔安校区南侧","path":"M641 431L674 427L735 400L823 385L896 387L939 384L945 269L875 265L874 168L950 169L955 97L923 95L919 79L757 80L701 91L644 80L641 104L643 155L696 152L695 252L565 252L565 211L558 170L561 150L575 130L576 69Q480 50 381 62Q351 69 341 127L310 158Q285 199 302 241L322 237L407 239Q423 239 429 254L445 298L446 322L436 379L455 442L488 432L550 424L613 432Z"},{"date":"2024.11.24","city":"厦门","name":"厦门工学院马拉松2024秋季赛","path":"M146 171L130 177Q108 168 120 151L142 127Q157 116 169 136L170 61L53 61L42 65L42 91L58 123L85 144L107 118H159L170 120L173 97H192V63H114V114H171V149H110L145 173L161 152L170 149V159H218V201H240V187H369L379 176L449 177L468 151L437 126Q421 111 406 129L385 150Q371 170 388 179L409 170L434 144L461 162L476 172L453 193H380V158H225V125H171V149Z","kind":108,"stops":"一号田径场 碧云路 正心大厦 二号校门 文膳堂 二号田径场 百树园 音乐厅 图书馆 卓尔园 力耘路 四号校门 博约路 一号田径场 ×4"},{"date":"2024.12.22","city":"厦门","name":"厦门环东半程马拉松赛","path":"M42 397L54 364L59 344L73 321L94 296L121 276L145 252L165 224L177 198L169 179L151 153Q127 149 129 122L131 113L176 102L181 137L192 178L200 196L214 202L225 227Q252 241 324 213Q343 208 349 226L346 239L330 230L286 260L266 266","kind":111,"stops":"美峰体育公园 七星湾酒店 金都海尚国际 紫荆夜跑园 丙洲水岸 浦头节庆园 方特梦幻王国 石浔怡仁园 闽石园 雨绵湾 绿茵港"},{"date":"2025.04.13","city":"厦门","name":"厦门工学院马拉松","path":"M146 171L130 177Q108 168 120 151L142 127Q157 116 169 136L170 61L53 61L42 65L42 91L58 123L85 144L107 118H159L170 120L173 97H192V63H114V114H171V149H110L145 173L161 152L170 149V159H218V201H240V187H369L379 176L449 177L468 151L437 126Q421 111 406 129L385 150Q371 170 388 179L409 170L434 144L461 162L476 172L453 193H380V158H225V125H171V149Z","kind":114,"stops":"一号田径场 碧云路 正心大厦 二号校门 文膳堂 二号田径场 百树园 音乐厅 图书馆 卓尔园 力耘路 四号校门 博约路 一号田径场 ×4"},{"date":"2025.04.20","city":"厦门","name":"五缘湾欢乐跑","kind":0,"path":"M344 268L334 254Q328 245 325 233Q322 218 311 211L288 191L273 209Q242 165 198 122Q165 89 125 72L122 78L142 89Q151 98 153 115L164 132L159 155L159 172L164 175L164 185L176 217L181 227L167 228L172 255L169 278L165 294L157 306L150 301L154 294L164 285L169 273L169 243L164 220L151 190","stops":"佰翔会展中心东南门 五通港路 五缘湾桥墩体育公园 游艇汇内部道路 汤屿路五缘湾音乐岛东南门 厦门国际游艇汇五缘广场"},{"date":"2025.04.20","kind":120,"km":"约5 km","city":"思明校区","name":"厦门大学环校跑活动","stops":"演武田径场 群贤路 芙蓉路 海滨路 凌云隧道 厦大花圃 思源谷水库 凌云路 大南路 博学路 群贤路 演武田径场","path":"M214 177L184 173Q159 174 161 194L156 228Q161 250 189 240L200 228L218 187L213 167L188 155Q180 154 173 171L161 188L180 130Q185 126 195 133L266 184L316 199L371 201L452 188Q462 188 471 198L535 257Q547 296 561 301L591 315Q601 319 609 361Q616 371 635 370L710 349L742 361L779 357L884 380L893 357L908 359L914 341L903 330L858 325L847 302L820 291L800 272L794 247L810 212L795 165L767 120L736 119L702 98Q681 71 651 83L595 89Q564 97 581 114L612 132Q617 153 590 137L562 119Q513 106 511 92L507 72L465 51L440 34L361 0L340 48L274 183L250 173L218 169L214 177"},{"date":"2025.08.16","kind":123,"city":"青海 · 互助","name":"互助县七彩健康跑","km":"9.8 km","stops":"吐谷浑广场 明珠社区 天佑德大酒店 互助土族故土园 七彩星河湾 威远镇东街社区 吐谷浑广场","path":"M639 330L469 229L409 215L408 184L393 98L468 106L493 113L613 184L625 203L660 223L689 246L631 325L639 330"},{"date":"2025.11.23","city":"厦门","name":"厦门工学院奥林匹克跑赛","path":"M146 171L130 177Q108 168 120 151L142 127Q157 116 169 136L170 61L53 61L42 65L42 91L58 123L85 144L107 118H159L170 120L173 97H192V63H114V114H171V149H110L145 173L161 152L170 149V159H218V201H240V187H369L379 176L449 177L468 151L437 126Q421 111 406 129L385 150Q371 170 388 179L409 170L434 144L461 162L476 172L453 193H380V158H225V125H171V149Z","kind":129,"stops":"一号田径场 碧云路 正心大厦 二号校门 文膳堂 二号田径场 工程坊 音乐厅 图书馆 卓尔园 力耘路 四号校门 博约路 一号田径场 ×4"},{"date":"2025.12.07","city":"厦门","name":"厦门海沧半程马拉松赛","path":"M43 232L65 302L84 300L106 291L84 260Q65 223 95 192L174 112Q192 91 185 79L190 79Q195 96 177 115L115 176L91 157L75 176L74 195L78 198L77 177L93 162L110 178L85 205Q67 245 101 277L109 292L91 301L63 305L40 234Z","kind":132,"stops":"兴港路 建港路 海沧大道 海沧实验中学↩ 海沧大道 沧凤路 东屿北路↩ 沧凤路 海沧大道 建港路 兴港路"},{"date":"2025.12.14","city":"福州","name":"福州马拉松","path":"M342 154L362 155L355 105L311 112L322 154L307 156L294 113L279 116L298 204L329 265L357 251L368 266L346 278L358 294L374 287L390 305L377 281L410 276L414 293Q505 292 585 347L595 365L601 397L611 405","kind":135,"stops":"五一广场 古田路 五一北路 东街 杨桥东路 南后街 澳门路 道山路 通湖路 杨桥东路 白马北路 延平路 学军路 八一七中路 下杭路 隆平路 支前路 江滨西大道 台江路 江七路 江滨中大道 解放大桥 南江滨西大道 浦下洲路↩ 南江滨大道 海峡会展中心南门"},{"date":"2025.12.21","city":"厦门","name":"厦门环东半程马拉松赛","path":"M42 397L54 364L59 344L73 321L94 296L121 276L145 252L165 224L177 198L169 179L151 153Q127 149 129 122L131 113L176 102L181 137L192 178L200 196L214 202L225 227Q252 241 324 213Q343 208 349 226L346 239L330 230L286 260L266 266","kind":126,"stops":"美峰体育公园 七星湾酒店 金都海尚国际 紫荆夜跑园 丙洲水岸 浦头节庆园 方特梦幻王国 石浔怡仁园 闽石园 雨绵湾 绿茵港"},{"date":"2026.03.15","city":"眉山","name":"眉山仁寿半程马拉松暨跑遍四川（眉山站）","path":"M90 218L306 218Q339 218 339 214L303 213L164 211V61Q160 58 159 64V207H54L60 138L64 131L63 119L68 120L65 137L57 211H169V205H163V214H90","kind":1,"stops":"仁寿体育场 仁寿大道 仁寿东收费站↩ 天府仁寿大道 四川科技职业学院南校区↩ 中央商务大道 龙滩大道 中央商务大道 仁寿大道 天府仁寿大道↩ 仁寿体育场"},{"date":"2026.03.22","city":"杭州","name":"西湖半程马拉松","path":"M205 69H230V100L249 95L277 84L310 124L296 135L274 166Q250 188 237 170L203 168L204 198L211 227L198 245Q196 258 209 266L223 276L241 307L272 293L300 290L272 297L243 311L226 359L223 354L238 317L222 313L209 295L200 292L188 265L171 246L165 222L169 208L163 192L171 172L192 164L173 159L171 137L194 75L199 70L195 89L209 98H230V69Z","kind":140,"stops":"黄龙体育中心 西溪路 黄龙路 曙光路 保俶路 白堤 孤山路 北山街 杨公堤 南山路↩ 虎跑路↩ 三台山路 龙井路 灵隐路 玉泉路 玉古路 体中二路 黄龙体育中心"},{"date":"2026.04.19","kind":144,"km":"约5 km","city":"思明校区","name":"厦门大学环校跑活动","stops":"演武田径场 群贤路 芙蓉路 海滨路 凌云隧道 厦大花圃 思源谷水库 凌云路 大南路 博学路 群贤路 演武田径场","path":"M214 177L184 173Q159 174 161 194L156 228Q161 250 189 240L200 228L218 187L213 167L188 155Q180 154 173 171L161 188L180 130Q185 126 195 133L266 184L316 199L371 201L452 188Q462 188 471 198L535 257Q547 296 561 301L591 315Q601 319 609 361Q616 371 635 370L710 349L742 361L779 357L884 380L893 357L908 359L914 341L903 330L858 325L847 302L820 291L800 272L794 247L810 212L795 165L767 120L736 119L702 98Q681 71 651 83L595 89Q564 97 581 114L612 132Q617 153 590 137L562 119Q513 106 511 92L507 72L465 51L440 34L361 0L340 48L274 183L250 173L218 169L214 177"},{"date":"2026.04.26","city":"厦门","name":"第三届厦门五缘湾欢乐跑","kind":147,"path":"M344 268L334 254Q328 245 325 233Q322 218 311 211L288 191L273 209Q242 165 198 122Q165 89 125 72L122 78L142 89Q151 98 153 115L164 132L159 155L159 172L164 175L164 185L176 217L181 227L167 228L172 255L169 278L165 294L157 306L150 301L154 294L164 285L169 273L169 243L164 220L151 190","stops":"佰翔会展中心东南门 五通港路 五缘湾桥墩体育公园 游艇汇内部道路 汤屿路五缘湾音乐岛东南门 厦门国际游艇汇五缘广场","km":"5 km"}];
 let index=-1,only=false;
 function art(item,mini=false){

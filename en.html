@@ -72,7 +72,7 @@
       <h3>Running</h3>
       <p>I run regularly for my health. My half-marathon personal best is 1:40:05, with an average pace of 4:45/km. <a href="https://www.gagarun.com/zh/blog/half-marathon-average-time-by-age-chart#:~:text=%E5%A5%B3%E5%AD%90%E7%B2%BE%E8%8B%B1%E7%BA%A7">Women's mass-participation Level 1 benchmark: 1:45:00</a></p>
       <img class="activity-photo" src="assets/running.webp" alt="Duoduo Yu at a half marathon" width="760" height="760" loading="lazy" decoding="async">
-      <iframe id="gallery" title="Running medals and courses" data-src="medals/index.html?en" loading="lazy"></iframe></article>
+      <iframe id="gallery" title="Running medals and courses" data-src="medals/index.html?en&v=2" loading="lazy"></iframe></article>
     <article><h3>Indoor Cycling</h3><p>Peer instructor for indoor cycling (2024–2026), with 109 teaching hours in total.</p><img class="activity-photo" src="assets/cycling.webp" alt="Duoduo Yu leading an indoor cycling class" width="570" height="760" loading="lazy" decoding="async"></article>
     <article><h3>Other Interests</h3><p>Freestyle swimming, classical guitar, and drums</p></article></div>
   </section>
@@ -80,12 +80,21 @@
 <footer><a href="#">Back to top ↑</a></footer>
 <script>
 (()=>{const frame=document.getElementById('gallery'),sync=()=>frame.contentWindow.postMessage({theme:document.documentElement.dataset.theme},'*');frame.onload=sync;
-const loadGallery=()=>{frame.src=frame.dataset.src};
+let started=false,observer;
+function loadGallery(){
+ if(started)return;
+ started=true;observer?.disconnect();frame.loading='eager';frame.src=frame.dataset.src;
+}
 if('IntersectionObserver' in window){
- const observer=new IntersectionObserver(([entry])=>{
-  if(entry.isIntersecting){observer.disconnect();loadGallery()}
- },{rootMargin:'650px 0px'});
+ observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting)loadGallery()},{rootMargin:'1050px 0px'});
  observer.observe(frame);
 }else loadGallery();
+document.querySelector('a[href="#life"]')?.addEventListener('click',loadGallery);
+window.addEventListener('load',()=>{
+ const net=navigator.connection;
+ if(net?.saveData||/2g/.test(net?.effectiveType||''))return;
+ if(window.requestIdleCallback)requestIdleCallback(loadGallery,{timeout:1800});
+ else setTimeout(loadGallery,750);
+},{once:true});
 new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});window.addEventListener('message',e=>{if(e.source!==frame.contentWindow)return;if(e.data?.showMedal){let r=frame.getBoundingClientRect(),h=document.querySelector("header").getBoundingClientRect().bottom+10;if(r.top<h-65)window.scrollBy({top:r.top-h,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}if(Number.isFinite(e.data?.galleryHeight)){frame.style.height=Math.min(1600,Math.max(350,e.data.galleryHeight))+'px';sync()}})})();
 </script></html>
