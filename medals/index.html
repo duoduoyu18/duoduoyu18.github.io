@@ -1,0 +1,681 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>跑过的地方 · 喻多多</title>
+<style>
+*{box-sizing:border-box}body{background:#faf9f4;color:#233c36;margin:0;font:15px "Microsoft YaHei",sans-serif}main{max-width:920px;margin:auto;padding:clamp(20px,5vh,56px) 5vw 24px;text-align:center}header,nav{display:flex;align-items:center;justify-content:space-between}header{border-bottom:1px solid #263f381f;padding-bottom:17px}h1{font-size:19px;letter-spacing:.12em;margin:0}em{font:italic 16px Georgia;color:#63786e}nav{justify-content:center;gap:34px;margin:18px auto 0}button{position:relative;color:#607069;font:inherit;letter-spacing:.08em;cursor:pointer;border:0;background:none;padding:12px 4px}button[aria-pressed=true]{color:#1a423a;font-weight:600}button[aria-pressed=true]:after{content:'';position:absolute;bottom:3px;left:25%;width:50%;height:2px;background:#b69053}
+#stage{position:relative;width:min(100%,490px,54vh);min-width:min(100%,300px);margin:0 auto;cursor:grab;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(ellipse closest-side,#ede5d3aa,transparent)}#stage:active{cursor:grabbing}canvas{display:block;width:100%;aspect-ratio:1}#stage:after{position:absolute;content:'';bottom:var(--lift,5%);height:4%;width:var(--shade,51%);left:50%;transform:translateX(-50%);background:#5d46294a;filter:blur(10px);border-radius:100%}
+small{color:#65776c;font:14px Georgia;letter-spacing:.09em}h2{font-size:clamp(22px,3vw,29px);letter-spacing:.045em;margin:10px auto 4px}#km{font:italic 22px Georgia;color:#92662e}#detail{color:#536961;font-size:13px;line-height:2;max-width:495px;margin:14px auto;text-wrap:balance}#detail i{white-space:nowrap;font-style:normal}#detail svg{height:84px}.draw{stroke-dasharray:1;animation:trace 2.3s ease-out}@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}footer{color:#687970;letter-spacing:.12em;font-size:12px}footer span{display:inline-block;vertical-align:middle;margin:0 10px;font:italic 16px Georgia}button:focus-visible,#stage:focus-visible{outline:2px solid #987234;outline-offset:2px}@media(max-width:550px){main{padding:24px 16px}header{padding:0 4px 15px}h1{font-size:17px}em{font-size:14px}nav{margin-top:12px;font-size:14px}#stage{width:100%}small{font-size:13px}#detail{max-width:330px}#km{font-size:20px}}@media(prefers-reduced-motion:reduce){.draw{animation:none}}
+
+html{scrollbar-gutter:stable both-edges;overflow-anchor:none}main{padding-top:clamp(16px,3vh,36px)}nav{margin-top:8px}section{height:77px;padding-top:9px}h2{margin:0 0 7px;line-height:1.35}small,#km{display:inline-block;font-size:14px;letter-spacing:.05em;vertical-align:baseline}#km{margin-left:14px;padding-left:14px;border-left:1px solid #c4c4b9;line-height:1}
+#stage{width:min(100%,470px,49svh)}.foldline{height:40px;display:grid;place-items:center;position:relative;transform:translateY(var(--up,0px));transition:transform .55s ease}#fold:not([hidden]){display:flex;gap:6px;align-items:center;padding:10px 15px;font-size:13px;color:#506a61;letter-spacing:.15em}#fold circle{transition:transform .48s ease}#fold[aria-expanded=true] circle:first-child{transform:translateX(-3px)}#fold[aria-expanded=true] circle+circle{transform:translateX(3px)}
+#detail{display:grid;align-items:center;justify-items:center;min-height:122px;max-width:min(100%,415px);margin:0 auto;line-height:1.95;text-align:center;text-wrap:wrap}
+#detail>div{grid-area:1/1;transition:opacity .32s ease,transform .45s ease;transform:translateY(0);width:100%}
+#detail svg{display:block;margin:auto;height:90px;max-width:95%}
+#detail .places{opacity:0;transform:translateY(5px);pointer-events:none}
+#detail.reverse .route{opacity:0;transform:translateY(-5px);pointer-events:none}
+#detail.reverse .places{opacity:1;transform:none;pointer-events:auto;transition-delay:.14s}
+#detail:not(.reverse) .route{transition-delay:.14s}
+#detail.hide{visibility:hidden}#detail.hide .draw{animation:none}
+.places i{display:inline-block}.places i:not(:last-child):after{content:" ·";color:#a6926e}
+@media(max-width:550px){section{height:69px}small,#km{font-size:13px}#detail{min-height:130px;font-size:12.5px;max-width:326px}#stage{width:min(100%,45svh)}}
+@media(prefers-reduced-motion:reduce){#detail>div,#fold circle{transition:none}}
+@media(max-width:365px){header em{font-size:11px}header h1{font-size:15px}small,#km{font-size:12px}main{padding-inline:10px}#stage{min-width:0}}</style><style>
+html{scrollbar-gutter:auto}main{max-width:1130px;padding:3vh 4vw 24px}header{padding-bottom:15px}section{height:86px;padding-top:17px}h2{font-size:clamp(19px,3vw,28px);white-space:nowrap}#stage{width:min(45svh,415px);min-width:0;max-width:100%}.deck{position:relative;display:grid;place-items:center}.foldline{display:flex;align-items:center;justify-content:center;gap:26px;z-index:2}#reset{display:flex;align-items:center;gap:6px;font-size:13px;color:#506a61;min-height:44px}#reset svg{width:17px;transition:transform .5s}#reset:hover svg{transform:rotate(-65deg)}
+#rail{position:relative;display:flex;align-items:center;margin:10px auto 0}
+#rail>button{padding:0;width:30px;height:50px;font:28px Georgia;flex-shrink:0}#rail>button:disabled{opacity:.18;cursor:default}
+nav{margin:0;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;flex:1;justify-content:flex-start;gap:0;padding:0 4px;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+nav::-webkit-scrollbar{display:none}
+nav button{font:13px Georgia;letter-spacing:.03em;flex:1 0 99px;height:111px;padding:0;display:grid;justify-items:center;grid-template-rows:62px 16px 26px;align-items:center;scroll-snap-align:center;color:#65766f}
+nav button:before{content:"";position:absolute;top:70px;left:0;width:100%;height:1px;background:#d0d5ca}nav button:first-child:before{left:50%;width:50%}nav button:last-child:before{width:50%}
+nav button[aria-pressed=true]:after{display:none}nav button b{position:relative;width:7px;height:7px;border-radius:50%;background:#aeb9ad;box-shadow:0 0 0 4px #faf9f4}nav button[aria-pressed=true] b{background:#a26e37;box-shadow:0 0 0 3px #faf9f4,0 0 0 4px #bb9159}
+nav button svg{width:45px;height:45px;overflow:visible;transition:transform .48s cubic-bezier(.25,.9,.25,1),opacity .4s;opacity:.64}
+nav button svg.mapicon{width:36px;height:36px}nav button:is([aria-pressed=true],:hover) svg{opacity:1;transform:scale(1.28)}nav button[aria-pressed=true]{color:#163f37}
+#detail{min-height:125px;max-width:505px}#detail svg{height:92px}#detail.hide{visibility:visible}#detail .places{font-size:13px}#bigmap{display:none;position:absolute;inset:0;align-items:center;justify-content:center}#bigmap svg{width:76%;height:72%;overflow:visible}.only #bigmap{display:flex}.only #stage:after,.only canvas,.only .foldline{visibility:hidden}.only #stage{touch-action:auto;cursor:default}.only #detail .route{display:none}.only #detail .places{opacity:1;transform:none}
+@media(max-width:600px){main{padding:20px 14px}section{height:76px}#stage{width:min(100%,42svh)}nav button{flex-basis:88px}#rail>button{width:19px}#detail{min-height:130px}#detail .places{font-size:12px}#detail svg{height:80px}h2{font-size:clamp(16px,5vw,23px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+nav{padding:0;scroll-snap-type:x mandatory}nav button{flex:0 0 10%;min-width:0;font-variant-numeric:tabular-nums}nav time{white-space:nowrap}#detail svg{height:100px}
+@media(max-width:1050px){nav button{flex-basis:calc(100% / 7)}}
+@media(max-width:810px){nav button{flex-basis:20%}}
+@media(max-width:590px){nav button{flex-basis:calc(100% / 3)}#detail svg{height:91px}}
+@media(max-width:355px){nav button{font-size:11px}}
+ .pair{display:grid;grid-template-columns:56% 44%;align-items:center;max-width:865px;margin:4px auto 0}
+.deck,#detail,.pair>*{min-width:0}
+#stage{width:min(100%,46svh,435px);min-width:0}
+.pair #detail{width:100%;max-width:360px;min-height:0;margin:auto}
+.pair #detail .route svg{width:92%;height:min(28svh,236px);max-width:310px}
+.pair #detail .places{font-size:14px;line-height:2.05;text-wrap:pretty}
+.foldline{height:48px;transform:none;gap:24px}
+.tip{display:flex;align-items:center;gap:6px;font-size:13px;color:#64776e;letter-spacing:.04em}
+.tip svg{width:25px;height:20px}
+.only .foldline{display:none}
+#rail{margin-top:20px}
+@media(max-width:680px){
+.pair{grid-template-columns:56% 44%;margin:8px -6px 0;min-height:clamp(228px,65vw,330px)}
+.pair #detail .route svg{width:93%;height:min(40vw,194px)}
+.pair #detail .places{font-size:12px;line-height:1.85;padding:0 3px;max-height:clamp(224px,65vw,330px);overflow:auto}
+.pair #stage{width:100%}
+.foldline{gap:17px;height:48px;margin-top:8px}
+.tip,#reset,#fold:not([hidden]){font-size:12px;letter-spacing:0}
+#fold:not([hidden]){padding:10px 0}
+.tip svg{width:22px}
+#rail{margin-top:15px}
+.only .pair{display:flex;flex-direction:column;margin:auto}
+.only .deck{width:min(90%,330px)}
+.only .pair #detail{max-width:400px;margin-top:6px}
+.only .pair #detail .places{max-height:none}
+}
+@media(max-width:365px){.foldline{gap:10px}.tip svg{display:none}.pair #detail .places{line-height:1.65}}
+ .pair{max-width:720px;grid-template-columns:55% 45%;grid-template-rows:auto 58px;column-gap:0;align-items:center}
+.deck{grid-column:1;grid-row:1;width:100%}
+.pair #stage{width:min(100%,46svh,400px)}
+.pair #detail{grid-column:2;grid-row:1;max-width:300px;justify-self:start;margin:0}
+.pair #detail .route svg{height:min(28svh,232px);max-width:264px}
+.pair .foldline{grid-column:1;grid-row:2;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 16px;height:auto}
+.pair .tip{font-size:12px;white-space:nowrap}
+#rail{margin-top:8px}
+nav button{height:104px;grid-template-rows:62px 16px 24px}
+nav button svg{width:43px;height:43px}
+
+.opposite{display:block;width:78%;margin:auto;max-width:228px;filter:drop-shadow(0 7px 5px #5c412326)}
+.pair #detail .opposite svg{width:100%;height:auto;display:block}
+@media(max-width:680px){.pair{grid-template-columns:56% 44%;grid-template-rows:auto 66px;margin:12px -4px 0}.pair #detail .route svg{width:96%;height:min(39vw,185px)}.pair .foldline{align-self:start;padding-top:4px;gap:0 12px}.pair .tip{justify-content:center;width:100%}.pair .tip svg{width:18px}#reset,#fold:not([hidden]){font-size:12px;gap:4px;padding:8px 0;min-height:40px}.pair #detail .opposite svg{height:auto}.opposite{width:88%}.pair #detail .places{max-height:min(53vw,315px);font-size:12px;line-height:1.7}.pair #detail{max-height:55vw}.pair .deck{min-height:0}#rail{margin-top:16px}h2{font-size:clamp(16px,5vw,22px)}}
+@media(max-width:365px){.pair .tip svg{display:none}.pair .tip{font-size:11px}#fold svg{width:22px}}
+
+@media(max-width:760px){
+ .pair{display:flex;flex-direction:column;align-items:center;min-height:0;margin:0 auto}
+ .pair .deck{width:100%;min-height:0}
+ .pair #stage{width:min(100%,37svh,345px);min-width:min(100%,218px)}
+ .pair .foldline{align-self:center;min-height:42px;height:auto;gap:0 14px;padding:0;margin:0;flex-wrap:nowrap;width:100%}
+ .pair .tip{width:auto;white-space:nowrap}
+ .pair .tip svg{display:inline-block}
+ .pair #detail{width:100%;min-height:116px;max-height:none;max-width:365px;display:grid;margin:4px auto 0}
+ .pair #detail .places{max-height:none;overflow:visible;font-size:12px;line-height:1.8;padding:0 3px}
+ .pair #detail .route svg{height:clamp(94px,13svh,118px);width:86%}
+ .no-map .pair #detail{display:none}
+ .no-map .pair #stage{width:min(100%,46svh,390px)}
+ #rail{margin-top:12px}
+ header{padding-bottom:11px}section{height:68px;padding-top:12px}
+ #reset,#fold:not([hidden]){font-size:12px;gap:4px;min-height:44px;padding:8px 0}
+ .pair #fold svg{width:23px}
+}
+@media(max-width:380px){.pair .tip svg{display:none}.pair .foldline{gap:8px}.pair .tip{font-size:11px}.pair #detail .places{line-height:1.65}.pair #fold svg{width:18px}}
+#name{white-space:normal;text-wrap:balance;word-break:keep-all;overflow:visible;line-height:1.3}section{height:100px;display:flex;align-items:center;justify-content:flex-end;flex-direction:column}section #km{display:none!important}section small{margin-bottom:6px}section small em{font:italic 16px Georgia;color:#92662e;margin-left:12px}
+@media(max-width:760px){section{height:87px}#name{font-size:clamp(16px,5.25vw,19px)}section small{font-size:12px}section small em{font-size:14px}}
+body{background:transparent;--paper:#f8f6ef;--ink:#233e34;--muted:#536960;--accent:#966129;--line:#a8b8ac;--glass:#fff9;--shade:#60512724;color:var(--ink);overflow:hidden}
+body.dark{--paper:#1b211c;--ink:#e7efdf;--muted:#b9ccbc;--accent:#edc180;--line:#687c6c;--glass:#ffffff0c;--shade:#0006}
+main{max-width:none;padding:0 0 14px;isolation:isolate}header{display:none}
+section{height:78px;padding:0;position:relative}#name{font-size:clamp(18px,3.1vw,23px);letter-spacing:.02em;color:var(--ink)}#date,.tip,#detail,#rail button{color:var(--muted)}#date em,#fold,#reset,#lens{color:var(--accent)}
+.pair{max-width:680px;grid-template-columns:53% 47%;grid-template-rows:auto 40px;position:relative;margin:0 auto;min-height:0}
+.pair:before{content:'';position:absolute;inset:-78px 1px -6px;border-radius:25px;z-index:-1;background:radial-gradient(ellipse at var(--x,20%) var(--y,38%),#d6ac5726,transparent 48%),radial-gradient(ellipse at 83% 75%,#7baf9c21,transparent 47%),linear-gradient(130deg,var(--glass),transparent);box-shadow:inset 0 1px 1px #fff8,inset 0 -1px 1px #65786719;pointer-events:none}
+section{z-index:1;pointer-events:none}
+.pair #stage{width:min(100%,318px);min-width:0;background:none;isolation:isolate}
+#stage canvas{filter:drop-shadow(0 6px 6px var(--shade))}
+#stage:after{bottom:6%;height:3%;filter:blur(6px);z-index:-1}
+.pair #detail{width:100%;max-width:300px;justify-self:center;padding:0 12px;min-height:0}
+.pair #detail .route svg{width:92%;height:180px;max-width:226px}
+.pair #detail .places{font-size:13px;line-height:1.9;max-height:none;overflow:visible}
+.dark .draw{stroke:#a6cbb6}
+.pair .foldline{gap:12px;min-height:40px;flex-wrap:nowrap;align-self:center;margin:0;padding:0}
+.pair .tip{width:auto;font-size:11px}
+#reset,#fold:not([hidden]){font-size:12px;min-height:36px;gap:3px;padding:0}
+#lens{position:absolute;right:6%;top:1%;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--glass);backdrop-filter:blur(10px);box-shadow:inset 0 1px 1px #fff9,0 3px 10px var(--shade);z-index:3}
+#lens svg{width:18px;height:18px}#lens[aria-pressed=true]{background:#365847;color:#fff}
+#stage.zoom{overflow:hidden;border-radius:50%;cursor:zoom-out}#stage.zoom canvas{transform:scale(1.94);transform-origin:var(--ox,50%) var(--oy,50%)}
+#stage.zoom #lens{right:16%;top:12%}#stage.zoom #plus{display:none}
+#rail{display:block;margin:22px auto 0;max-width:760px;padding:0 14px;position:relative}
+#rail>button{display:none}
+#rail nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:visible;scroll-snap-type:none;padding:0;gap:6px 0;position:relative;z-index:1}
+#rail nav button{position:relative;grid-template-rows:54px 12px 24px;align-content:center;height:92px;font:12px Georgia;letter-spacing:0;min-width:0;border:none;background:none;touch-action:manipulation}
+#rail nav button:before,#rail nav button:after{display:none}
+#rail nav button b{background:var(--line);width:5px;height:5px;box-shadow:0 0 0 3px var(--paper)}
+#rail nav button[aria-pressed=true]{color:var(--accent)}
+#rail nav button[aria-pressed=true] b{background:var(--accent);width:7px;height:7px;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--accent)}
+#rail nav button svg,#rail nav .plaque-mini{opacity:.87;width:39px!important;height:39px!important;filter:drop-shadow(0 2px 2px var(--shade));transition:transform .4s cubic-bezier(.2,.75,.25,1),opacity .3s}
+#rail nav .plaque-mini{height:37.7px!important}
+#rail nav button:is(:hover,:focus-visible,[aria-pressed=true]) :is(svg,canvas){opacity:1;transform:translateY(-3px) scale(1.22);filter:drop-shadow(0 4px 4px var(--shade))}
+#trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#trail path{stroke:var(--line);stroke-width:1.15;fill:none}
+#trail .travel{stroke:var(--accent);transition:stroke-dashoffset .74s cubic-bezier(.24,.65,.25,1);stroke-width:1.45}
+@media(max-width:760px) and (min-width:560px){.pair{display:grid}.pair #detail{margin:0}.pair .tip svg{display:none}.pair .foldline{gap:7px}.pair #stage{width:min(100%,300px)}}
+@media(max-width:620px){#rail nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:559px){section{height:82px}.pair{display:flex;flex-direction:column}.pair:before{inset:-82px 0 -4px}.pair #stage{width:min(90%,265px)}.pair #detail{max-width:100%;min-height:122px;margin:0 0 7px}.pair #detail .route svg{height:108px;width:90%}.pair #detail .places{font-size:12px;line-height:1.65}.pair .foldline{gap:8px}.pair .tip svg{display:none}#rail{margin-top:14px;padding:0 11px}#rail nav button{font-size:11px;grid-template-rows:45px 10px 21px;height:78px}#rail nav button svg,#rail nav .plaque-mini{width:34px!important;height:34px!important}#rail nav .plaque-mini{height:33px!important}#name{font-size:clamp(15px,4.6vw,19px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#lens{cursor:zoom-in}#lens[aria-pressed=true]{cursor:zoom-out}
+#stage canvas{transition:transform .32s ease}
+#rail nav button time{font-variant-numeric:tabular-nums}
+@media(max-width:330px){#rail nav button time{font-size:10px}.pair #detail .places{font-size:11.5px}#rail{padding-inline:9px}}
+@media(min-width:560px) and (max-width:620px){.pair #detail .places{font-size:12px}.pair .foldline{gap:5px}}
+@media(prefers-reduced-motion:reduce){#stage canvas{transition:none}}
+:lang(en) #name{word-break:normal;font-size:clamp(15px,3vw,20px)}:lang(en) .tip svg{display:none}/* Race bibs */
+.pair{max-width:860px;grid-template-columns:28% 44% 28%;grid-template-rows:auto 42px;padding:0 17px}
+.pair .deck,.pair .foldline{grid-column:2}
+.pair #detail{grid-column:3;padding:0 5px}
+.pair #detail .route svg{width:97%;height:153px}
+.pair #detail .places{font-size:12px;line-height:1.8}
+.bib-zone{grid-column:1;grid-row:1;position:relative;display:grid;place-items:center;width:100%;height:100%;isolation:isolate;perspective:680px}
+.bib-zone:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at var(--bx,48%) var(--by,48%),#ffedb884,transparent 66%);pointer-events:none;opacity:.58;transition:opacity .4s}
+.bib-zone:hover:before{opacity:.92}
+.bib-object{position:relative;width:91%;max-width:204px;aspect-ratio:1.52;transform:translate3d(var(--dx,0px),var(--dy,0px),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotate(-5deg);transition:transform .48s cubic-bezier(.22,.9,.3,1.25);transform-style:preserve-3d}
+.bib-object:before{content:'';position:absolute;inset:7% 1% 0;border-radius:15%;transform:translateZ(-1px) translateY(8%);background:#4e321953;filter:blur(9px)}
+.bib-sheet{display:block;position:absolute;inset:0;border-radius:2px;overflow:hidden;background:#eeeae1;box-shadow:0 1px 1px #5332105e,0 4px 8px #4932171f}
+.bib-sheet svg{display:block;width:100%;height:100%;filter:contrast(1.035) saturate(.96)}
+.bib-sheet:after{position:absolute;content:'';inset:0;background:radial-gradient(circle at var(--bx,23%) var(--by,18%),#ffffeb46,transparent 55%),linear-gradient(98deg,#0001,transparent 23%,#fff2 25%,transparent 28%,transparent 67%,#27160812 69%,#fff2 70%,transparent 76%);box-shadow:inset 0 0 1px #fffc;pointer-events:none}
+.pin{position:absolute;top:-4%;left:46%;width:8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 19%,white,#e5d2a4 20%,#90703e 62%,#594327 85%);box-shadow:0 1px 1px #54462d,1px 3px 4px #32241373;transform:translateZ(3px)}
+@media(hover:hover){.bib-zone:hover .bib-object{transform:translate3d(var(--dx),var(--dy),20px) rotateX(var(--rx)) rotateY(var(--ry)) rotate(-1deg) scale(1.095)}}
+@media(min-width:560px) and (max-width:715px){.pair{padding-inline:9px;grid-template-columns:26% 48% 26%}.pair .foldline{min-width:310px;justify-self:center}.pair #detail .places{font-size:11px;line-height:1.55}.pair #detail .route svg{height:135px}}
+@media(max-width:559px){.pair{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 40px auto;padding:0 9px 9px;row-gap:0}.pair .deck,.pair .foldline{grid-column:1/3}.pair .deck{grid-row:1}.pair .foldline{grid-row:2}.bib-zone{grid-row:3;grid-column:1;min-height:132px}.pair #detail{grid-row:3;grid-column:2;min-height:128px;margin:0;padding:0 4px}.pair #detail .route svg{height:104px}.pair #detail .places{font-size:11px;line-height:1.58}.pair #stage{width:min(86%,256px)}.pair:has(#detail.reverse) .bib-zone{visibility:hidden}.pair #detail.reverse{grid-column:1/3;max-width:100%}.pair #detail:not(.reverse) .places{position:absolute;visibility:hidden}.pair #detail.reverse .places{font-size:12px}.pair .bib-object{width:90%}}
+@media(prefers-reduced-motion:reduce){.bib-object{transform:rotate(-4deg)!important}}
+@media(max-width:559px){
+.pair #detail{position:relative}
+.pair #detail:not(.reverse) .places{display:none}
+.pair:has(#detail.reverse) .bib-zone{visibility:visible}
+.pair #detail.reverse{grid-column:2;align-self:center}
+.pair #detail.reverse .places{font-size:11px;line-height:1.5;max-height:150px;overflow-y:auto;scrollbar-width:thin}
+.pair #detail.reverse .route{position:absolute;inset:0}
+}
+@media(max-width:335px){.pair .foldline{gap:5px}.pair .tip{font-size:10px}}
+.bib-sheet svg{filter:contrast(1.04) saturate(.97)}
+.bib-zone{--dx:0px;--dy:0px;--rx:0deg;--ry:0deg}
+</style><main><header><h1>跑过的地方</h1><em>Duoduo Yu　·　Running</em></header>
+<section aria-live="polite"><h2 id="name"></h2><small id="date"></small><span id="km"></span></section><div class="pair"><div class="bib-zone" role="img"><div class="bib-object"><div class="bib-sheet"></div><span class="pin"></span></div></div><div class="deck"><div id="stage" tabindex="0" role="group" aria-label="拖动中心翻转，沿外圈旋转，双击复位"><canvas width="880" height="880"></canvas><button id="lens" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21M7 10H13"/><path id="plus" d="M10 7V13"/></svg></button><div id="bigmap"></div></div></div>
+<div class="foldline"><span class="tip"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14C-3 11 2 4 16 4S36 16 14 16M18 12l-5 4 5 3"/></svg>拖动奖牌，360°查看</span><button id="fold" hidden><svg width="30" height="20" viewBox="0 0 34 20" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="12" cy="10" r="8"/><circle cx="22" cy="10" r="8"/></svg><span>展开</span></button><button id="reset" title="归位（也可双击奖牌）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10a8.3 8.3 0 1 1 1 6M4 4v6h6"/></svg>归位</button></div><div id="detail"><div class="route"><svg viewBox="43 48 307 183"><path class="draw" stroke-linejoin="round" fill="none" stroke="#36736c" stroke-width="4" pathLength="1" d="M90 218L306 218Q339 218 339 214L303 213L164 211V61Q160 58 159 64V207H54L60 138L64 131L63 119L68 120L65 137L57 211H169V205H163V214H90"/><circle cx="90" cy="218" r="6" fill="#bd8749"/></svg></div><div class="places"><i>仁寿体育场</i> <i>仁寿大道</i> <i>仁寿东收费站↩</i> <i>天府仁寿大道</i> <i>四川科技职业学院南校区↩</i> <i>中央商务大道</i> <i>龙滩大道</i> <i>中央商务大道</i> <i>仁寿大道</i> <i>天府仁寿大道↩</i> <i>仁寿体育场</i></div></div></div><div id="rail"><svg aria-hidden="true" id="trail"><path/><path class="travel"/></svg><button id="prev" aria-label="上一场">‹</button><nav aria-label="赛事时间轴"></nav><button id="next" aria-label="下一场">›</button></div></main>
+<script>
+const $=id=>document.getElementById(id),stage=$('stage'),ctx=document.querySelector('canvas').getContext('2d'),less=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const shapes={
+2:[370,360,'M9 180A176 171 0 1 0 361 180A176 171 0 1 0 9 180','M201 39Q75 128 151 261Q169 254 187 260Q226 222 283 256L319 242Q368 88 201 39'],
+1:[368,364,'M8 181A176 173 0 1 0 360 181A176 173 0 1 0 8 181','M129 43Q-5 92 47 245L58 245L88 110L95 110L140 234L184 240L219 248Q270 95 129 43'],
+5:[378,362,'M44 257C-16 139 73 4 197 7C295 7 369 85 370 177C371 315 215 411 65 292L45 334L8 305Z M145 168Q163 140 191 130Q230 150 243 181Q228 217 192 235Q167 228 149 206Q169 180 145 168Z'],
+4:[314,312,'M8 155A148 147 0 1 0 304 155A148 147 0 1 0 8 155 M110 157Q124 125 154 108Q190 119 204 154Q190 185 159 201Q125 187 110 157']};
+
+const pics={},paths={},tau=Math.PI*2,rand=Math.random,clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
+for(const n in shapes)paths[n]=new Path2D(shapes[n][2]);
+const ell=(x,y,a,b=a)=>'M'+(x-a)+' '+y+'a'+a+' '+b+' 0 1 0 '+2*a+' 0a'+a+' '+b+' 0 1 0 '+(-2*a)+' 0Z';
+const profile={
+101:ell(91,89,88,86),102:ell(90,89,88,85),104:ell(90,90,87,85),105:ell(90,90,86,85),
+107:ell(91,91,84,84)+ 'M41 96Q49 50 84 48L121 52L134 75L124 84L108 86L95 94L71 86L56 98Z',
+108:ell(90,90,85,85)+'M49 85Q54 47 91 44Q128 45 136 88L118 85L98 89L84 81L61 91Z',
+110:ell(91,89,87,86),111:ell(90,90,86,84),
+113:'M27 50L44 29L80 21L110 25L140 14L151 31L144 43L153 52L143 64L154 86L152 100L164 113L153 130L143 129Q125 156 95 158L83 170L64 157L48 160L48 151L30 148L34 135L20 128L26 116L13 107L32 97L24 82L32 66Z M61 47L84 35L113 45Z M88 120L122 111L136 115L114 128Z',
+114:'M31 61L22 47L31 32L43 32L50 19L85 20L111 26L145 30L150 40L138 53L151 64L149 82L158 92L155 104L168 115L155 126L159 136L147 135L140 149L131 146L116 151L101 159L75 159L64 150L48 147L35 135L22 131L12 121L22 106L24 94L35 85L41 74L26 68Z M48 70H62V83H48Z M48 41L60 45L75 39L96 40L101 37L60 28Z M63 109L85 116L106 111L87 105Z',
+119:ell(90,90,83,84),120:ell(90,90,84,84),
+122:'M5 142L6 127L16 123L16 115L38 111L38 86L22 81L53 80L44 74L38 65L65 66L54 54L52 47L81 50L83 42L91 40L94 47L118 43L113 54L104 62L124 61L117 72L110 77L145 75L139 83L124 86L124 110L145 112L145 120L165 123L170 139L96 150L69 150Z',
+123:'M6 143L10 125L26 122L26 112L52 108L51 87L36 81L34 76L62 76L62 70L53 65L50 58L72 58L61 47L58 42L83 43L88 36L95 41L120 42L112 54L105 58L128 58L118 70L112 75L149 74L143 82L127 86L127 109L148 112L148 122L169 125L172 141L93 153Z',
+125:ell(90,90,86,86)+ell(90,91,23,24),126:ell(91,90,86,84)+ell(86,90,23),
+128:'M26 50L23 38L37 34L40 19L124 21L132 33L146 41L148 55L161 61L159 72Q180 93 165 125L149 143L145 154L126 158L118 170L61 169L54 157L36 152L35 145L17 136Q1 109 16 84L23 70Z M65 39Q90 26 115 40Z',
+129:'M25 48L26 37L43 28L42 14L128 15L133 28L149 36L154 50L150 68Q177 76 175 107L163 131L148 141L146 152L124 155L115 172L62 172L53 157L32 154L28 139Q-4 108 14 83L28 69Z M56 39Q88 26 118 38Z',
+131:'M5 14L174 9L171 171L11 169Z M83 24L131 26L122 44L105 47Z M138 62L159 61L158 79L140 75Z',
+132:'M5 13L175 7L168 170L13 171Z M119 14L130 14L129 28L115 26Z M152 16L169 14L165 42L152 39Z',
+134:ell(90,96,84,78),135:ell(90,94,84,81),
+139:ell(89,90,87,85),140:ell(90,91,83,78),142:ell(90,91,85,85),144:ell(90,90,84,84),146:ell(90,90,85,83),147:ell(90,91,85,84)};
+const trace=s=>s.replace(/\d+/g,v=>(v*.6).toFixed(1));
+Object.assign(profile,{
+108:trace('M7 146Q7 113 22 87Q4 73 12 48Q3 26 27 21L36 16L44 22Q64 24 61 7L238 7Q237 24 262 22L271 16Q298 17 291 49Q304 72 278 86Q308 162 272 223C190 355 4 289 7 146Z M75 142Q87 72 151 72Q227 73 230 156L207 155L200 141L185 134L173 142L161 145L151 134L139 134L131 144L108 148L89 142Z M30 122L53 121L56 133H30Z M31 141H43V165H31Z'),
+107:trace('M12 141Q14 104 33 83Q1 72 14 45Q12 21 42 20L58 17Q77 22 79 7H200Q196 25 223 21L245 18Q294 18 285 51Q302 70 271 88Q306 162 264 228C187 356 4 286 12 141Z M62 156Q67 81 145 77Q219 76 234 153L201 150L174 144L161 150L149 141L137 147L112 140L91 157Z M240 122H260V137H240Z M255 142H267V167H255Z'),
+114:trace('M73 0H88V34H204V0H225V39Q258 40 250 65Q272 80 248 99L262 109L253 115Q272 141 266 174L282 184L272 190L293 205L270 215L261 229L239 235L249 264L228 256L213 287L190 279L185 292Q142 301 104 285L108 276Q63 267 44 235L24 239L28 231Q6 225 20 208Q6 191 36 188Q19 173 25 122L46 98L22 89L48 86Q49 65 57 60Q48 45 73 39Z M118 97Q149 84 175 98Z M81 129H97V161L81 168Z M107 128H114V142H107Z M208 123H218V142H208Z M93 199L122 185L150 199L180 191L194 198L180 208L163 217L148 211L131 218L115 209L96 212L82 221L72 216Z'),
+113:trace('M82 0H103V26H194V0H216V24Q255 21 251 59L261 68L278 65L253 81Q295 117 280 171Q304 188 283 207L271 208L266 230L250 234Q222 269 191 275L183 292Q144 300 106 286L104 277L89 274L77 289L63 265L38 277L41 255L18 245L29 229L8 212L30 204L20 187L39 178Q29 127 56 100L42 91Q42 65 51 47Q51 29 82 25Z M115 88Q148 72 179 87Z M206 111H226V149L206 140Z M189 113H197V128H189Z M82 206L107 194L132 208L163 190L182 186L215 205L202 215L177 209L155 218L138 213L119 219L99 214Z'),
+129:trace('M65 0H227L224 23Q255 27 246 42Q268 50 254 66Q270 85 255 97L261 103L250 106L258 125Q309 144 283 195L261 220L250 238Q254 268 226 265L211 274L198 291Q151 302 106 289L90 268L72 265L64 253L47 252L38 232L20 216L24 193Q-16 146 45 118L46 103L36 88L47 84Q29 80 37 60Q34 49 47 46Q44 28 68 28Z M101 81Q149 61 193 81Z M94 23H196L201 44L216 54Q149 25 72 54L92 40Z M67 112H85V141L67 149Z M207 112H226V135L207 142Z M127 179H198L170 195L165 212L144 218L134 207Z M30 156L45 156V185L28 193Z M258 156L276 155L262 191Z'),
+128:trace('M76 0H221L220 24Q251 24 247 45Q271 62 254 83L261 92L250 102L252 115Q309 137 265 201L249 234L239 247L221 247L211 265L200 268L190 285Q147 296 103 285L90 264L72 263L64 248L45 246L39 229L26 219Q-18 148 44 111L52 93L42 83Q29 52 51 40Q58 19 76 22Z M104 77Q146 59 188 77Z M102 18H204L211 40L220 51Q150 22 79 54L100 37Z M76 108H93V138L76 132Z M213 109H231V149L213 138Z M104 174H168L158 211L137 209L126 192Z M29 150L45 152V185L29 183Z M255 151L270 152L258 184Z'),
+123:trace('M7 238L8 211L22 206L23 184L66 173L66 147Q44 144 40 130L60 123L79 125V106Q64 103 62 83L78 89H86V71L69 48L73 21L79 19L79 48L122 46L130 28L136 45L187 43L186 17L192 16L197 47L180 77V86L209 78Q207 97 187 103V120L224 121L241 127Q238 140 210 147V169L266 179L269 205L287 209L294 238Q159 274 7 238Z'),
+122:trace('M8 242L10 218L25 211L26 187L70 174V148Q48 143 44 127L61 123L86 127V114Q66 107 68 90L92 98V79L76 53L80 13L89 12L86 51L139 49L143 30L151 49L194 51V12L202 14L207 52L192 82V94L218 83Q219 103 201 113V126L231 126L246 121Q251 139 221 149V173L270 188L273 211L291 218L295 245Q156 285 8 242Z'),
+135:ell(88,92,87,87),134:ell(90,95,85,85),
+140:'M119.4 8.4A85.8 85.8 0 0 1 110.4 173.4L107.4 166.8A79.2 79.2 0 1 1 117 15.6Z',139:ell(90,90,89,88)
+});
+for(const [key,d] of Object.entries(profile)){shapes[key]=[180,180,d];paths[key]=new Path2D(d)}
+const faceOf=i=>i===0?2:i===1?5:i,reverseOf=i=>i===144?142:faceOf(i)-1;
+let centerAngle=0,centerGoal=0,ringStart=0,ringTime=0;
+function special(){return race===144||race===135}
+function spinner(c,n,rev){
+ if(race===135){
+ if(rev)return;
+ c.save();c.translate(88,94);c.scale(1,.98);c.beginPath();c.arc(0,0,56.7,0,tau);c.moveTo(24,0);c.arc(0,0,24,0,tau);c.clip('evenodd');c.rotate(centerAngle);c.scale(1,1/.98);c.drawImage(pics[n],-88,-94,180,180);c.restore();return}
+ // Register each photo independently against the stationary bearing.
+ const cx=rev?90.6:87.2,cy=rev?94:92.7,bore=56.5,r=53.4;
+ const co=Math.cos(centerAngle),sn=Math.sin(centerAngle)*(rev?-1:1);
+ const face=co<0?(rev?144:142):n;
+ c.save();c.translate(cx,cy);c.beginPath();c.arc(0,0,bore,0,tau);c.clip();
+ c.clearRect(-58,-58,116,116);
+ const gold=c.createLinearGradient(-9,-54,9,54);
+ ['#623711','#f9d277','#b17422','#ffe197','#724318'].forEach((v,i)=>gold.addColorStop(i/4,v));
+ c.strokeStyle=gold;c.lineWidth=2.5;c.stroke();
+ c.fillStyle='#88501a';c.fillRect(-1.6,-57,3.2,114);
+ const dx=sn*6.3,rx=Math.abs(co)*r;
+ c.beginPath();c.moveTo(-Math.abs(dx),-r);c.lineTo(Math.abs(dx),-r);
+ c.ellipse(Math.abs(dx),0,rx,r,0,-Math.PI/2,Math.PI/2);
+ c.lineTo(-Math.abs(dx),r);c.ellipse(-Math.abs(dx),0,rx,r,0,Math.PI/2,1.5*Math.PI);
+ c.fillStyle=gold;c.fill();
+ if(rx>.08&&pics[face]?.naturalWidth){
+ c.translate(co<0?-dx:dx,0);c.scale(Math.abs(co),1);
+ c.beginPath();c.arc(0,0,r,0,tau);c.clip();
+ const [x,y,a,b]=face===144?[87,92.8,54.3,53.8]:[90.8,94,54.6,55];
+ c.drawImage(pics[face],-x*r/a,-y*r/b,180*r/a,180*r/b);
+ c.strokeStyle=gold;c.lineWidth=1.7;c.stroke()
+ }
+ c.restore()
+}
+let race=0,back=null,frame=0,last=0,active=true,drag=null,energy=0,velocity=[0,0,0],R,rest=0;
+const identity=()=>[1,0,0,0,1,0,0,0,1];
+function rotate(x,y,z){
+ const a=Math.hypot(x,y,z);if(!a)return;
+ x/=a;y/=a;z/=a;const c=Math.cos(a),s=Math.sin(a),d=1-c;
+ const M=[c+x*x*d,x*y*d-z*s,x*z*d+y*s,y*x*d+z*s,c+y*y*d,y*z*d-x*s,z*x*d-y*s,z*y*d+x*s,c+z*z*d];
+ R=M.map((_,i)=>{const j=i-i%3,k=i%3;return M[j]*R[k]+M[j+1]*R[k+3]+M[j+2]*R[k+6]});
+ energy=Math.min(1,energy+a*1.6);rest=0;wake()
+}
+// A single sealed cavity is visible through both faces.
+const N=232,L=N*N,bed=new Int32Array(L),ids=[],dust=document.createElement('canvas');dust.width=dust.height=N;
+const dc=dust.getContext('2d'),pixels=dc.createImageData(N,N),colors=new Uint32Array(pixels.data.buffer),ink=new Uint32Array(L+1);
+for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+ let i=y*N+x;if(Math.hypot(x-N/2,y-N/2)>N/2-2){bed[i]=-1;continue}
+ ids.push(i);let r=rand(),b=40+Math.floor(Math.pow(rand(),3)*125),g=Math.floor(b*.29);
+ ink[i+1]=r>.991?0xffffd285:r>.93?0xffed6719:0xff000000|(b<<16)|(g<<8)|Math.floor(g*.21);
+ if(y>N*.49+rand()*5||rand()<.024)bed[i]=i+1
+}
+let gx=0,gy=1;
+function settle(dt){
+ let ax=R[3],ay=R[4],gravity=Math.hypot(ax,ay),lag=1-Math.exp(-dt*9);
+ gx+=(ax-gx)*lag;gy+=(ay-gy)*lag;
+ let a=Math.atan2(gy,gx),turn=Math.PI/4,dx=Math.cos(a),dy=Math.sin(a);
+ const steps=Math.min(6,Math.round(dt*153*gravity+energy*1.2));
+ for(let k=0;k<steps;k++){
+ const shift=rand()*ids.length|0;
+ for(let j=0;j<ids.length;j++){
+ let idx=(shift+j*7919)%ids.length,i=ids[idx],p=bed[i];if(p<=0||rand()<.25)continue;
+ let th=a+(rand()-.5)*(.76+energy*1.65);
+ if(energy>.14&&rand()<energy*.19)th+=Math.PI;
+ let h=Math.round(th/turn),m=h*turn;
+ let target=i+Math.round(Math.cos(m))+N*Math.round(Math.sin(m));
+ if(bed[target]!==0){
+ let sign=rand()<.5?1:-1;
+ for(let l=0;l<2;l++){
+ let f=m+turn*sign;sign=-sign;
+ let u=Math.round(Math.cos(f)),v=Math.round(Math.sin(f));
+ if(u*dx+v*dy<.13)continue;
+ target=i+u+N*v;if(bed[target]===0)break
+ }}
+ if(bed[target]===0){bed[target]=p;bed[i]=0}
+ }}
+ if(gravity>.12&&rest>.32){
+ // Equalize the free surface as suspended grains settle through the fluid.
+ const amount=Math.min(1,(rest-.32)*.52);
+ for(let j=0;j<Math.ceil(steps*11000*amount);j++){
+ const i=ids[Math.floor(rand()*ids.length)],k=ids[Math.floor(rand()*ids.length)];
+ if(bed[i]===0||bed[k]!==0)continue;
+ const drop=(k%N-i%N)*dx+((k/N|0)-(i/N|0))*dy;
+ if(drop>1.6&&drop<12+amount*48){bed[k]=bed[i];bed[i]=0}
+ }}
+ for(const i of ids){let p=bed[i];colors[i]=p>0?(energy>.05&&rand()<.006*energy?0xffffedb9:ink[p]):0}
+ dc.putImageData(pixels,0,0)
+}
+function glass(c,n){
+ c.save();c.clip(new Path2D(shapes[n][3]));
+ let g=c.createRadialGradient(172,78,4,181,177,150);g.addColorStop(0,'#fffdf3');g.addColorStop(.55,'#e8ece9');g.addColorStop(.87,'#a8bdcc');g.addColorStop(1,'#687d94');c.fillStyle=g;c.fillRect(0,0,370,360);
+ c.save();if(n===1){c.translate(368,0);c.scale(-1,1)}
+ c.drawImage(dust,13,5,344,344);c.restore();
+ if(n===2){
+ const runner=new Path2D('M184 70 Q227 104 262 177 L275 167 L289 186 Q293 190 293 204 L299 226 L292 229 M184 70 Q197 77 198 96 Q205 109 197 122 L193 141 L199 169 L199 174 L189 173 Q190 197 180 211 L172 220 L165 213 Q182 206 183 179 L181 142');
+ c.lineCap='round';c.lineJoin='round';c.strokeStyle='#855621';c.lineWidth=2.9;c.stroke(runner);
+ c.strokeStyle='#e0b564';c.lineWidth=1.2;c.stroke(runner)
+ }
+ let glow=c.createRadialGradient(185+R[6]*60,175+R[7]*50,12,185,175,157);glow.addColorStop(0,'#cdebff08');glow.addColorStop(.7,'#ffffff00');glow.addColorStop(.93,'#12273b44');glow.addColorStop(1,'#081624a0');c.fillStyle=glow;c.fillRect(0,0,370,360);
+ c.translate(R[6]*60,R[7]*60);c.rotate(-.32);let gl=c.createLinearGradient(40,0,130,0);gl.addColorStop(0,'#ffffff00');gl.addColorStop(.55,'#ffffff44');gl.addColorStop(1,'#ffffff00');c.fillStyle=gl;c.fillRect(40,0,90,420);c.restore()
+}
+let spread=0,target=0,tap=null;
+function toggle(){
+ if(race===135){ringStart=centerAngle;ringTime=0;centerGoal=ringStart+5*Math.PI;wake();return}
+ if(race===144){centerGoal+=Math.PI;wake();return}if(race!==1)return;
+ velocity=[0,0,0];target=1-target;
+ $('stage').setAttribute('aria-label',(target?'轻点收合':'轻点展开')+'，拖动旋转，回车开合');
+ indicator();
+ for(const n of [6,7])if(!pics[n]){
+   const im=pics[n]=new Image();im.onload=wake;im.src=n+'.webp'
+ }
+ wake()
+}
+shapes[6]=[370,376,'M7 185A177 181 0 1 0 361 185A177 181 0 1 0 7 185 M123 183 Q140 140 177 115 Q228 129 246 172 Q234 216 187 240 Q143 224 123 183'];
+shapes[7]=[325,329,'M7 164A155 158 0 1 0 317 164A155 158 0 1 0 7 164 M111 148Q133 117 184 106Q218 132 220 178Q193 210 148 216Q117 187 111 148'];
+for(const n of [6,7])paths[n]=new Path2D(shapes[n][2]);
+function hinges(c,rev,rim){
+ const p=spread*spread*(3-2*spread),turn=-Math.PI*p;
+ const x=66,y=-121;
+ const dx=x-x*Math.cos(turn)+y*Math.sin(turn),dy=y-x*Math.sin(turn)-y*Math.cos(turn);
+ const roll=Math.atan2(-y,x)*p;
+ const scale=198/(198+Math.hypot(dx,dy)*.48);
+ const facing=rev?-1:1;
+ stage.style.setProperty('--shade',(48+30*p)+'%');stage.style.setProperty('--lift',(5+14*p)+'%');c.save();c.scale(scale,scale);
+ function pose(moving,z){
+  c.save();c.translate(R[2]*z,R[5]*z);c.transform(R[0],R[3],R[1],R[4],0,0);
+  c.rotate(roll);c.translate(-dx*.5,-dy*.5);
+  if(moving){c.translate(dx,dy);c.rotate(turn)}
+ }
+ function disk(moving){
+  let n=moving?(rev?7:5):(rev?4:6),[w,h]=shapes[n],z=moving?5:-5;
+  if(!pics[n]?.naturalWidth)return;
+  if(Math.abs(R[8])<.06){
+   c.save();let u=(moving?.5:-.5)*(dx*Math.cos(roll)-dy*Math.sin(roll)),v=(moving?.5:-.5)*(dx*Math.sin(roll)+dy*Math.cos(roll));
+   c.translate(R[0]*u+R[1]*v+R[2]*z,R[3]*u+R[4]*v+R[5]*z);c.rotate(Math.atan2(R[5],R[2]));c.fillStyle=rim;c.fillRect(-5,-154,10,308);c.restore()
+  }
+  if(Math.abs(R[8])<.007)return;
+  for(let j=-5;j<=5;j++){
+   pose(moving,z+j*facing);c.fillStyle=rim;c.beginPath();c.arc(0,0,156,0,tau);c.moveTo(52,0);c.arc(0,0,52,0,tau);c.fill('evenodd');c.restore()
+  }
+  pose(moving,z+5*facing);if(rev)c.scale(-1,1);
+  if(n===7)c.rotate(-Math.PI/2);
+  const size=[0,0,0,0,334,338,329,329][n];
+  c.scale(size/w,size/h);c.translate(-w/2,-h/2);
+  c.clip(paths[n],'evenodd');c.drawImage(pics[n],0,0,w,h);
+  if(n===6||n===7){
+    // The photographs stop at the overlap. Keep the joint covered by the bronze hinge.
+    c.save();c.translate(n===6?332:409,n===6?-88:27);
+    let joint=c.createRadialGradient(0,0,0,0,0,n===6?174:165);
+    joint.addColorStop(0,'#9a623d');joint.addColorStop(.86,'#be8952');joint.addColorStop(1,'#e2bb83');
+    c.fillStyle=joint;c.beginPath();c.arc(0,0,n===6?174:165,0,tau);c.fill();c.restore()
+  }
+  const a=(moving?turn:0)+roll;const shine=w*(.48+.44*R[6]+.25*Math.sin(a));
+  let g=c.createLinearGradient(shine-90,0,shine+65,45);g.addColorStop(0,'#ffffee00');g.addColorStop(.48,'#fff7d939');g.addColorStop(1,'#fff5d600');c.fillStyle=g;c.fillRect(0,0,w,h);c.restore()
+ }
+ disk(rev);disk(!rev);c.restore()
+}
+
+function lake(c,rev){
+ const pt=(r,a,z)=>[r*(R[0]*Math.cos(a)+R[1]*Math.sin(a))+z*R[2],r*(R[3]*Math.cos(a)+R[4]*Math.sin(a))+z*R[5]];
+ const fanA=-1.18,fanB=1.27;
+ function wall(r,z,h,a,b,gold){
+ const steps=Math.ceil((b-a)*24);
+ for(let j=0;j<steps;j++){
+ const u=a+(b-a)*j/steps,v=u+(b-a)/steps+.003;
+ if(R[6]*Math.cos(u)+R[7]*Math.sin(u)<-.03)continue;
+ const p=pt(r,u,z),q=pt(r,u,h),l=.5+.23*Math.sin(3*u+.4)+.27*Math.pow(Math.cos(4*u+.6),10);
+ const grad=c.createLinearGradient(...p,...q);
+ const metal=(base)=>'hsl('+(gold?36:19)+' '+(gold?64:49)+'% '+(base+l*43)+'%)';
+ for(const [s,m] of [[0,4],[.09,26],[.15,9],[.74,15],[.91,30],[1,8]])grad.addColorStop(s,metal(m));
+ c.beginPath();c.moveTo(...p);c.lineTo(...pt(r,v,z));c.lineTo(...pt(r,v,h));c.lineTo(...q);c.closePath();c.fillStyle=grad;c.fill();c.strokeStyle=grad;c.lineWidth=.7;c.stroke()
+ }
+ }
+ function disk(r,z,face,sector=false){
+ c.save();c.transform(R[0]*(face===139?-1:1),R[3]*(face===139?-1:1),R[1],R[4],R[2]*z,R[5]*z);
+ c.beginPath();if(sector)c.moveTo(0,0);c.arc(0,0,r,sector?fanA:0,sector?fanB:tau);c.closePath();
+ let g=c.createLinearGradient(-r,-r,r,r);['#70421d','#edc36c','#8e5c28','#ffdf95','#81531f'].forEach((v,i)=>g.addColorStop(i/4,v));c.fillStyle=g;c.fill();
+ if(face&&pics[face]?.naturalWidth){c.save();c.clip();c.drawImage(pics[face],face===139?-169:-165,face===139?-169:-176,face===139?338:338,face===139?338:347);shine(c,-r,-r,2*r,2*r);c.restore()}
+ c.lineWidth=1.9;c.strokeStyle=g;c.stroke();c.restore()
+ }
+ function letters(){
+ const label='中国·杭州   |   WEST LAKE HALF MARATHON   |   2026.03';
+ c.font='bold 14px Georgia,serif';c.textAlign='center';c.textBaseline='middle';
+ Array.from(label).forEach((ch,i)=>{let a=tau+fanA-.08-(i+.5)*(tau+fanA-fanB-.16)/label.length;
+ if(R[6]*Math.cos(a)+R[7]*Math.sin(a)<.08)return;
+ let p=pt(150,a,0),q=pt(150,a-.00667,0);c.save();c.transform(q[0]-p[0],q[1]-p[1],-R[2],-R[5],...p);c.fillStyle='#ffcb8666';c.fillText(ch,0,1,10);c.fillStyle='#3c1c10';c.fillText(ch,0,0,10);c.restore()})
+ }
+ const base=()=>{disk(166,-10,0);wall(166,-19,-10,0,tau,true);if(rev)disk(166,-19,139)};
+ const face=()=>{wall(150,-10,10,0,tau,false);letters();if(!rev)disk(150,10,140)};
+ const fan=()=>{for(let a of [fanA,fanB]){if((a===fanA?1:-1)*(R[6]*Math.sin(a)-R[7]*Math.cos(a))<0)continue;c.beginPath();for(let [r,z] of [[0,10],[149,10],[149,-10],[166,-10],[166,19],[0,19]])c.lineTo(...pt(r,a,z));c.closePath();c.fillStyle='#91602b';c.fill()}wall(166,-10,19,fanA,fanB,true);if(!rev){disk(166,19,140,true);disk(20,19,140)}};
+ if(rev){fan();face();base()}else{base();face();fan()}
+}
+function shine(c,x,y,w,h){
+ c.save();c.globalCompositeOperation='screen';const a=x+w*(.44+.57*R[6]),b=y+h*(.4+.4*R[7]);const g=c.createLinearGradient(a-.42*w,b-.17*h,a+.42*w,b+.17*h);
+ for(const [t,v] of [[0,'#fff7dc00'],[.29,'#fff7dc0a'],[.46,'#fff8ec26'],[.5,'#fff8ec36'],[.58,'#fff8ec15'],[1,'#fff7dc00']])g.addColorStop(t,v);
+ c.fillStyle=g;c.fillRect(x,y,w,h);c.restore()
+}
+// Haicang: use a single rigid frame, with each photograph registered to its four corners.
+const plaques=new Map();
+function plaqueTexture(n,img,mini=false){
+ if(!mini&&plaques.has(n))return plaques.get(n);
+
+ const t=document.createElement('canvas');t.width=640;t.height=620;
+ const g=t.getContext('2d'),[a,b,d,e]=n!==131?[[5,26],[446,13],[425,433],[24,428]]:[[8,26],[444,16],[430,435],[19,432]];
+ const lerp=(x,y,v)=>x+(y-x)*v;
+ for(let j=0;j<t.height;j++){
+ const v=(j+.5)/t.height,u=v*1.08/(1+.08*v);
+ const x=lerp(a[0],e[0],u),y=lerp(a[1],e[1],u),width=lerp(b[0],d[0],u)-x,slope=(lerp(b[1],d[1],u)-y)/width;
+ g.save();g.beginPath();g.rect(0,j,640,1);g.clip();
+ g.setTransform(640/width,-1.5*slope,0,1.5,-640*x/width,j+.5-1.5*(y-slope*x));g.drawImage(img,0,0,450,450);g.restore()
+ }
+ if(!mini)plaques.set(n,t);return t
+}
+const plaqueShape=new Path2D();plaqueShape.roundRect(-145,-140,290,280,12);
+const openings=new Path2D('M-48 -111Q-35 -105 -23 -111Q-8 -104 20 -112L16 -87Q-20 -49 -62 -53Q-73 -55 -68 -73L-64 -88Q-46 -84 -48 -111Z M-127 -87L-111 -87L-108 -80L-92 -78L-81 -73L-80 -39L-122 -22Q-115 -37 -121 -42Q-106 -54 -123 -58L-121 -64Q-116 -70 -127 -76Z M65 -107L77 -114L87 -114L86 -103L68 -103Z M112 -88H128V-58Q123 -64 109 -65L117 -78Z');
+function haicang(c,rev,n,img){
+ const sign=rev?-1:1,z=13;
+ const plane=h=>{c.save();c.transform(R[0],R[3],R[1],R[4],R[2]*h,R[5]*h)};
+ const bronze=c.createLinearGradient(-150,-85,150,85);
+ ['#784622','#f0c67b','#b78446','#ffe0a1','#8a5429'].forEach((v,i)=>bronze.addColorStop(i/4,v));
+ const solid=new Path2D(plaqueShape);solid.addPath(openings);
+ if(Math.abs(R[8])>.001)for(let j=-z;j<z;j++){plane(j*sign);c.fillStyle=bronze;c.fill(solid,'evenodd');c.restore()}
+ for(const [x,y,ux,uy,len] of [[-133,140,1,0,266],[145,128,0,-1,256],[133,-140,-1,0,266],[-145,-128,0,1,256]]){
+ if(-uy*R[6]+ux*R[7]<=0)continue;
+ c.save();c.transform(R[0]*ux+R[1]*uy,R[3]*ux+R[4]*uy,-R[2],-R[5],R[0]*x+R[1]*y,R[3]*x+R[4]*y);
+ let g=c.createLinearGradient(0,-z,0,z);
+ ['#835329','#fbd697','#be884f','#996336','#663b1f'].forEach((v,i)=>g.addColorStop([0,.1,.27,.88,1][i],v));
+ c.fillStyle=g;c.fillRect(0,-z,len,2*z);c.strokeStyle='#653e20';c.lineWidth=1.6;
+ for(let j=3;j<len-18;j+=20){c.beginPath();c.moveTo(j,7);c.lineTo(j,-6);c.lineTo(j+14,-6);c.lineTo(j+14,3);c.lineTo(j+6,3);c.lineTo(j+6,-1);c.stroke()}
+ if(y===140){c.fillStyle='#4d2b1a';c.fillRect(78,-10,110,20);c.fillStyle='#efc782';c.font='bold 17px Arial';c.textAlign='center';c.fillText('HAICANG',133,6,104)}
+ c.restore()
+ }
+ // Rounded edges stay visible even when the face projects to a line.
+ for(let k=0;k<4;k++)for(let j=0;j<12;j++){
+ const a=(k+j/12)*Math.PI/2,b=a+Math.PI/24;
+ if(Math.cos(a+.065)*R[6]+Math.sin(a+.065)*R[7]<0)continue;
+ const point=(t,h)=>{const x=(k===0||k===3?133:-133)+12*Math.cos(t),y=(k<2?128:-128)+12*Math.sin(t);return [x*R[0]+y*R[1]+h*R[2],x*R[3]+y*R[4]+h*R[5]]};
+ c.beginPath();for(const [t,h] of [[a,z],[b,z],[b,-z],[a,-z]])c.lineTo(...point(t,h));c.closePath();c.fillStyle=c.strokeStyle=bronze;c.lineWidth=.65;c.fill();c.stroke()
+ }
+ if(Math.abs(R[8])<.001)return;
+ plane(sign*z);c.clip(solid,'evenodd');c.scale(sign,1);c.drawImage(plaqueTexture(n,img),-145,-140,290,280);shine(c,-145,-140,290,280);c.strokeStyle='#efc67c';c.lineWidth=2;c.stroke(plaqueShape);c.restore()
+}
+// Side profiles, expressed as half-thickness in the 338-unit display space.
+const sideSpec={102:[10,'silver'],105:[14,'silver'],108:[15,'gold'],111:[11,'silver'],114:[15,'gold'],120:[14,'gold',.29],0:[15,'gold'],123:[9,'gold'],129:[13,'gold'],135:[12,'silver'],126:[16,'silver'],1:[17,'rose',.5],144:[15,'gold'],147:[10,'gold']};
+const metals={silver:['#5b5652','#b5afa7','#fffdf3','#c1bdb6','#77736e','#d7d3cb','#6d6861'],gold:['#82501a','#d29739','#fff1a6','#edc261','#ad6b1b','#e8b350','#815019'],rose:['#7a4024','#de9b72','#ffe5cb','#dfa479','#925435','#e6ab83','#75412d']};
+const outlines=new Map();
+function edgeBand(c,n,w,h,depth,spec,sign){
+ const tilt=Math.hypot(R[2],R[5]);if(tilt<.001)return;
+ if(!outlines.has(n)){
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+ path.setAttribute('d',shapes[n][2].split(/M/)[1].replace(/^/,'M'));
+ const len=path.getTotalLength();outlines.set(n,Array.from({length:200},(_,j)=>{const p=path.getPointAtLength(len*j/200);return [(p.x/w-.5)*338,(p.y/h-.5)*338]}))
+ }
+ const angle=Math.atan2(R[5],R[2]),sin=Math.sin(angle),cos=Math.cos(angle);
+ let lo=Infinity,hi=-Infinity;
+ for(let [x,y] of outlines.get(n)){
+ const v=cos*(R[3]*sign*x+R[4]*y)-sin*(R[0]*sign*x+R[1]*y);lo=Math.min(lo,v);hi=Math.max(hi,v)
+ }
+ c.save();c.rotate(angle);
+ const g=c.createLinearGradient(0,lo,0,hi);
+ metals[spec[1]].forEach((color,j)=>g.addColorStop([0,.1,.235,.34,.62,.86,1][j],color));
+ if(Math.abs(R[8])<.012){
+ c.beginPath();c.roundRect(-depth,lo,2*depth,hi-lo,Math.min(3,depth*.25));c.fillStyle=g;c.fill();c.clip();
+ if(spec[2]){c.fillStyle='#4e2c19';c.fillRect(depth*(1-2*spec[2])-1,lo,2,hi-lo)}
+ c.fillStyle='#fff3c864';c.fillRect(-depth+1,lo,1.5,hi-lo);c.fillRect(depth-2,lo,1,hi-lo);
+ if(race===144&&Math.abs(R[5])>.95){c.fillStyle='#774217';c.beginPath();c.arc(0,0,4,0,tau);c.fill()}
+ c.restore();return
+ }
+ c.restore();
+ const vx=sign*(-sin*R[0]+cos*R[3])*w/338,vy=(-sin*R[1]+cos*R[4])*h/338;
+ const band=c.createLinearGradient(w/2+lo*vx,h/2+lo*vy,w/2+hi*vx,h/2+hi*vy);
+ metals[spec[1]].forEach((v,j)=>band.addColorStop([0,.1,.235,.34,.62,.86,1][j],v));
+ const count=Math.ceil(2*depth*tilt*1.5)+2;
+ for(let i=0;i<count;i++){
+ const t=i/(count-1),z=sign*depth*(2*t-1);
+ c.save();c.translate(z*R[2],z*R[5]);c.transform(R[0]*sign*338/w,R[3]*sign*338/w,R[1]*338/h,R[4]*338/h,0,0);c.translate(-w/2,-h/2);
+ const seam=spec[2]&&Math.abs(t-(sign>0?1-spec[2]:spec[2]))<.035;
+ c.fillStyle=seam?'#694026':band;c.fill(paths[n],'evenodd');if(i===0||i===count-2){c.fillStyle=i===0?'#37180844':'#fff1c94a';c.fill(paths[n],'evenodd')}c.restore()
+ }
+}
+
+
+function render(){if(only)return;
+ const rev=R[8]<0,n=rev?reverseOf(race):faceOf(race),img=pics[n];if(!img?.naturalWidth)return;
+ if(back===null||back!==rev&&Math.abs(R[8])>.11){back=rev;details(rev)}
+ let [w,h]=shapes[n],c=ctx,sign=rev?-1:1,spec=sideSpec[race],depth=spec?.[0]||10;
+ c.resetTransform();c.clearRect(0,0,880,880);c.setTransform(2,0,0,2,440,418);
+ stage.style.setProperty('--lift','5%');stage.style.setProperty('--shade',(9+43*Math.hypot(R[0],R[1]))+'%');
+ if(race===132){haicang(c,rev,n,img);return}
+ if(race===140){lake(c,rev);return}
+ const rim=c.createLinearGradient(-95,-155,110,150);([102,105,111,126,135].includes(race)?["#534f42","#e2ded7","#897f71","#eae9de","#67605a","#bcb5aa"]:['#855127','#f7dc9d','#ad7343','#ffe2a6','#8d562f','#dbc195']).forEach((v,i)=>rim.addColorStop(i/5,v));c.fillStyle=rim;
+ if(race===1&&spread>0){hinges(c,rev,rim);return}
+ function plane(z){c.save();c.transform(R[0]*sign*338/w,R[3]*sign*338/w,R[1]*338/h,R[4]*338/h,z*R[2],z*R[5]);c.translate(-w/2,-h/2)}
+ edgeBand(c,n,w,h,depth,spec,sign);if(Math.abs(R[8])<.012)return;
+ plane(sign*depth);c.clip(paths[n],'evenodd');c.drawImage(img,0,0,w,h);if(!race)glass(c,n);if(special())spinner(c,n,rev);
+ shine(c,0,0,w,h);let edge=c.createLinearGradient(0,0,w,h);['#fff4ccab','#482b1766','#fffce5a0','#4a28166b','#ffedbf91'].forEach((v,i)=>edge.addColorStop(i/4,v));c.strokeStyle=edge;c.lineWidth=w*.012;c.stroke(paths[n]);c.restore()
+}
+function wake(){if(!frame&&active)frame=requestAnimationFrame(loop)}
+function loop(ms){
+ frame=0;if(!active)return;
+ if(!drag&&ms-last<29){wake();return}
+ let dt=clamp((ms-last)/1000,.005,.043);last=ms;
+ if(!drag&&Math.hypot(...velocity)>.02){rotate(...velocity.map(v=>v*dt));velocity=velocity.map(v=>v*Math.exp(-10*dt))}
+ if(race&&target!==spread&&pics[6]?.naturalWidth&&pics[7]?.naturalWidth){spread=less?target:clamp(spread+(target?1:-1)*dt/.84,0,1);if(spread!==target)wake()}
+ if(special()&&centerGoal!==centerAngle){if(less)centerAngle=centerGoal;
+ else if(race===135){
+   ringTime+=dt;
+   const t=Math.min(1,ringTime/5.5);
+   centerAngle=t===1?centerGoal:ringStart+(centerGoal-ringStart)*t*(2-t)
+ }else centerAngle=Math.min(centerGoal,centerAngle+dt*4.2);if(centerGoal!==centerAngle)wake()}energy*=Math.exp(-3*dt);rest+=dt;
+ if(!race&&!only&&active)settle(dt);render();if(!race&&!only&&rest<4.8)wake()
+}
+function details(s){
+ const box=$('detail');
+ box.classList.toggle('reverse',s);
+ box.children[0].setAttribute('aria-hidden',String(s||only));
+ box.children[1].setAttribute('aria-hidden',String(!s&&!only));
+}
+function indicator(){
+ document.querySelector('.foldline').style.setProperty('--up',target?'-30px':'0px');const b=$('fold');b.hidden=race!==1&&!special();if(english){b.querySelector('span').textContent=race===135?'Spin ring':special()?'Flip core':target?'Close':'Open';return}b.setAttribute('aria-expanded',String(!!target));b.querySelector('span').textContent=race===135?'转动白环':special()?'转动内芯':target?'合上':'展开';
+}
+function select(i){race=i;centerAngle=centerGoal=0;spread=target=0;tap=null;indicator();stage.setAttribute('aria-label',i===1?'轻点展开，拖动旋转，回车开合':i===135?'轻点转动白环，拖动旋转整枚奖牌':special()?'轻点转动内芯，拖动旋转整枚奖牌':'拖动中心翻转，沿外圈旋转，双击复位');drag=null;velocity=[0,0,0];R=identity();rest=0;energy=0;back=null;ctx.clearRect(-220,-209,880,880);$('detail').classList.toggle('hide',false);details(false);if(!only)for(const n of [faceOf(i),reverseOf(i)])if(!pics[n]){let img=pics[n]=new Image;img.onload=wake;img.src=n+'.webp'}wake()}
+const nav=document.querySelector('nav'),main=document.querySelector('main'),items=[{"date":"2023.04.22","kind":102,"km":"约5 km","city":"思明校区","name":"“健康厦大102”环校跑活动","stops":"演武田径场 群贤路 芙蓉路 海滨路 凌云隧道 厦大花圃 思源谷水库 凌云路 大南路 博学路 群贤路 演武田径场","path":"M214 177L184 173Q159 174 161 194L156 228Q161 250 189 240L200 228L218 187L213 167L188 155Q180 154 173 171L161 188L180 130Q185 126 195 133L266 184L316 199L371 201L452 188Q462 188 471 198L535 257Q547 296 561 301L591 315Q601 319 609 361Q616 371 635 370L710 349L742 361L779 357L884 380L893 357L908 359L914 341L903 330L858 325L847 302L820 291L800 272L794 247L810 212L795 165L767 120L736 119L702 98Q681 71 651 83L595 89Q564 97 581 114L612 132Q617 153 590 137L562 119Q513 106 511 92L507 72L465 51L440 34L361 0L340 48L274 183L250 173L218 169L214 177"},{"date":"2024.04.14","kind":105,"km":"7 km","city":"翔安校区","name":"厦门大学首届半程马拉松赛暨校庆环校跑活动","stops":"翔安校区南侧 东侧运动场 沙美公园方向 校园中部 西侧环路 信息学院东侧 翔安校区南侧","path":"M641 431L674 427L735 400L823 385L896 387L939 384L945 269L875 265L874 168L950 169L955 97L923 95L919 79L757 80L701 91L644 80L641 104L643 155L696 152L695 252L565 252L565 211L558 170L561 150L575 130L576 69Q480 50 381 62Q351 69 341 127L310 158Q285 199 302 241L322 237L407 239Q423 239 429 254L445 298L446 322L436 379L455 442L488 432L550 424L613 432Z"},{"date":"2024.11.24","city":"厦门","name":"厦门工学院马拉松2024秋季赛","path":"M146 171L130 177Q108 168 120 151L142 127Q157 116 169 136L170 61L53 61L42 65L42 91L58 123L85 144L107 118H159L170 120L173 97H192V63H114V114H171V149H110L145 173L161 152L170 149V159H218V201H240V187H369L379 176L449 177L468 151L437 126Q421 111 406 129L385 150Q371 170 388 179L409 170L434 144L461 162L476 172L453 193H380V158H225V125H171V149Z","kind":108,"stops":"一号田径场 碧云路 正心大厦 二号校门 文膳堂 二号田径场 百树园 音乐厅 图书馆 卓尔园 力耘路 四号校门 博约路 一号田径场 ×4"},{"date":"2024.12.22","city":"厦门","name":"厦门环东半程马拉松赛","path":"M42 397L54 364L59 344L73 321L94 296L121 276L145 252L165 224L177 198L169 179L151 153Q127 149 129 122L131 113L176 102L181 137L192 178L200 196L214 202L225 227Q252 241 324 213Q343 208 349 226L346 239L330 230L286 260L266 266","kind":111,"stops":"美峰体育公园 七星湾酒店 金都海尚国际 紫荆夜跑园 丙洲水岸 浦头节庆园 方特梦幻王国 石浔怡仁园 闽石园 雨绵湾 绿茵港"},{"date":"2025.04.13","city":"厦门","name":"厦门工学院马拉松","path":"M146 171L130 177Q108 168 120 151L142 127Q157 116 169 136L170 61L53 61L42 65L42 91L58 123L85 144L107 118H159L170 120L173 97H192V63H114V114H171V149H110L145 173L161 152L170 149V159H218V201H240V187H369L379 176L449 177L468 151L437 126Q421 111 406 129L385 150Q371 170 388 179L409 170L434 144L461 162L476 172L453 193H380V158H225V125H171V149Z","kind":114,"stops":"一号田径场 碧云路 正心大厦 二号校门 文膳堂 二号田径场 百树园 音乐厅 图书馆 卓尔园 力耘路 四号校门 博约路 一号田径场 ×4"},{"date":"2025.04.20","city":"厦门","name":"五缘湾欢乐跑","kind":0,"path":"M344 268L334 254Q328 245 325 233Q322 218 311 211L288 191L273 209Q242 165 198 122Q165 89 125 72L122 78L142 89Q151 98 153 115L164 132L159 155L159 172L164 175L164 185L176 217L181 227L167 228L172 255L169 278L165 294L157 306L150 301L154 294L164 285L169 273L169 243L164 220L151 190","stops":"佰翔会展中心东南门 五通港路 五缘湾桥墩体育公园 游艇汇内部道路 汤屿路五缘湾音乐岛东南门 厦门国际游艇汇五缘广场"},{"date":"2025.04.20","kind":120,"km":"约5 km","city":"思明校区","name":"厦门大学环校跑活动","stops":"演武田径场 群贤路 芙蓉路 海滨路 凌云隧道 厦大花圃 思源谷水库 凌云路 大南路 博学路 群贤路 演武田径场","path":"M214 177L184 173Q159 174 161 194L156 228Q161 250 189 240L200 228L218 187L213 167L188 155Q180 154 173 171L161 188L180 130Q185 126 195 133L266 184L316 199L371 201L452 188Q462 188 471 198L535 257Q547 296 561 301L591 315Q601 319 609 361Q616 371 635 370L710 349L742 361L779 357L884 380L893 357L908 359L914 341L903 330L858 325L847 302L820 291L800 272L794 247L810 212L795 165L767 120L736 119L702 98Q681 71 651 83L595 89Q564 97 581 114L612 132Q617 153 590 137L562 119Q513 106 511 92L507 72L465 51L440 34L361 0L340 48L274 183L250 173L218 169L214 177"},{"date":"2025.08.16","kind":123,"city":"青海 · 互助","name":"互助县七彩健康跑","km":"9.8 km","stops":"吐谷浑广场 明珠社区 天佑德大酒店 互助土族故土园 七彩星河湾 威远镇东街社区 吐谷浑广场","path":"M639 330L469 229L409 215L408 184L393 98L468 106L493 113L613 184L625 203L660 223L689 246L631 325L639 330"},{"date":"2025.11.23","city":"厦门","name":"厦门工学院奥林匹克跑赛","path":"M146 171L130 177Q108 168 120 151L142 127Q157 116 169 136L170 61L53 61L42 65L42 91L58 123L85 144L107 118H159L170 120L173 97H192V63H114V114H171V149H110L145 173L161 152L170 149V159H218V201H240V187H369L379 176L449 177L468 151L437 126Q421 111 406 129L385 150Q371 170 388 179L409 170L434 144L461 162L476 172L453 193H380V158H225V125H171V149Z","kind":129,"stops":"一号田径场 碧云路 正心大厦 二号校门 文膳堂 二号田径场 工程坊 音乐厅 图书馆 卓尔园 力耘路 四号校门 博约路 一号田径场 ×4"},{"date":"2025.12.07","city":"厦门","name":"厦门海沧半程马拉松赛","path":"M43 232L65 302L84 300L106 291L84 260Q65 223 95 192L174 112Q192 91 185 79L190 79Q195 96 177 115L115 176L91 157L75 176L74 195L78 198L77 177L93 162L110 178L85 205Q67 245 101 277L109 292L91 301L63 305L40 234Z","kind":132,"stops":"兴港路 建港路 海沧大道 海沧实验中学↩ 海沧大道 沧凤路 东屿北路↩ 沧凤路 海沧大道 建港路 兴港路"},{"date":"2025.12.14","city":"福州","name":"福州马拉松","path":"M342 154L362 155L355 105L311 112L322 154L307 156L294 113L279 116L298 204L329 265L357 251L368 266L346 278L358 294L374 287L390 305L377 281L410 276L414 293Q505 292 585 347L595 365L601 397L611 405","kind":135,"stops":"五一广场 古田路 五一北路 东街 杨桥东路 南后街 澳门路 道山路 通湖路 杨桥东路 白马北路 延平路 学军路 八一七中路 下杭路 隆平路 支前路 江滨西大道 台江路 江七路 江滨中大道 解放大桥 南江滨西大道 浦下洲路↩ 南江滨大道 海峡会展中心南门"},{"date":"2025.12.21","city":"厦门","name":"厦门环东半程马拉松赛","path":"M42 397L54 364L59 344L73 321L94 296L121 276L145 252L165 224L177 198L169 179L151 153Q127 149 129 122L131 113L176 102L181 137L192 178L200 196L214 202L225 227Q252 241 324 213Q343 208 349 226L346 239L330 230L286 260L266 266","kind":126,"stops":"美峰体育公园 七星湾酒店 金都海尚国际 紫荆夜跑园 丙洲水岸 浦头节庆园 方特梦幻王国 石浔怡仁园 闽石园 雨绵湾 绿茵港"},{"date":"2026.03.15","city":"眉山","name":"眉山仁寿半程马拉松暨跑遍四川（眉山站）","path":"M90 218L306 218Q339 218 339 214L303 213L164 211V61Q160 58 159 64V207H54L60 138L64 131L63 119L68 120L65 137L57 211H169V205H163V214H90","kind":1,"stops":"仁寿体育场 仁寿大道 仁寿东收费站↩ 天府仁寿大道 四川科技职业学院南校区↩ 中央商务大道 龙滩大道 中央商务大道 仁寿大道 天府仁寿大道↩ 仁寿体育场"},{"date":"2026.03.22","city":"杭州","name":"西湖半程马拉松","path":"M205 69H230V100L249 95L277 84L310 124L296 135L274 166Q250 188 237 170L203 168L204 198L211 227L198 245Q196 258 209 266L223 276L241 307L272 293L300 290L272 297L243 311L226 359L223 354L238 317L222 313L209 295L200 292L188 265L171 246L165 222L169 208L163 192L171 172L192 164L173 159L171 137L194 75L199 70L195 89L209 98H230V69Z","kind":140,"stops":"黄龙体育中心 西溪路 黄龙路 曙光路 保俶路 白堤 孤山路 北山街 杨公堤 南山路↩ 虎跑路↩ 三台山路 龙井路 灵隐路 玉泉路 玉古路 体中二路 黄龙体育中心"},{"date":"2026.04.19","kind":144,"km":"约5 km","city":"思明校区","name":"厦门大学环校跑活动","stops":"演武田径场 群贤路 芙蓉路 海滨路 凌云隧道 厦大花圃 思源谷水库 凌云路 大南路 博学路 群贤路 演武田径场","path":"M214 177L184 173Q159 174 161 194L156 228Q161 250 189 240L200 228L218 187L213 167L188 155Q180 154 173 171L161 188L180 130Q185 126 195 133L266 184L316 199L371 201L452 188Q462 188 471 198L535 257Q547 296 561 301L591 315Q601 319 609 361Q616 371 635 370L710 349L742 361L779 357L884 380L893 357L908 359L914 341L903 330L858 325L847 302L820 291L800 272L794 247L810 212L795 165L767 120L736 119L702 98Q681 71 651 83L595 89Q564 97 581 114L612 132Q617 153 590 137L562 119Q513 106 511 92L507 72L465 51L440 34L361 0L340 48L274 183L250 173L218 169L214 177"},{"date":"2026.04.26","city":"厦门","name":"第三届厦门五缘湾欢乐跑","kind":147,"path":"M344 268L334 254Q328 245 325 233Q322 218 311 211L288 191L273 209Q242 165 198 122Q165 89 125 72L122 78L142 89Q151 98 153 115L164 132L159 155L159 172L164 175L164 185L176 217L181 227L167 228L172 255L169 278L165 294L157 306L150 301L154 294L164 285L169 273L169 243L164 220L151 190","stops":"佰翔会展中心东南门 五通港路 五缘湾桥墩体育公园 游艇汇内部道路 汤屿路五缘湾音乐岛东南门 厦门国际游艇汇五缘广场","km":"5 km"}];
+let index=-1,only=false;
+function art(item,mini=false){
+ if(mini&&item.kind===132)return '<canvas class="plaque-mini" width="160" height="155" aria-hidden="true"></canvas>';
+ if(mini&&item.kind!=null){
+ const n=faceOf(item.kind),[w,h,d]=shapes[n];
+ return '<svg viewBox="0 0 '+w+' '+h+'"><defs><clipPath id="mini'+n+'"><path clip-rule="evenodd" d="'+d+'"/></clipPath></defs><image width="'+w+'" height="'+h+'" clip-path="url(#mini'+n+')" href="thumb'+n+'.webp"/></svg>'
+ }
+ return '<svg class="mapicon" aria-hidden="true"><path class="'+(mini?'':'draw')+'" fill="none" stroke="'+(mini?'#466259':'#286359')+'" stroke-linecap="round" stroke-linejoin="round" pathLength="1" d="'+item.path+'"/></svg>'
+}
+function fit(el,mini=false){
+ const svg=el.querySelector('.mapicon');if(!svg)return;
+ const p=svg.firstElementChild,b=p.getBBox(),mobile=matchMedia('(max-width:559px)').matches;
+ const pad=mini?3:10,scale=Math.min((svg.clientWidth-2*pad)/b.width,(svg.clientHeight-2*pad)/b.height);
+ if(!(scale>0))return;
+ const m=pad/scale,weight=mini?2:mobile?3:4;
+ svg.setAttribute('viewBox',[b.x-m,b.y-m,b.width+2*m,b.height+2*m].join(' '));
+ p.setAttribute('stroke-width',weight/scale);
+ svg.querySelectorAll('circle').forEach(dot=>dot.remove());
+ if(mini)return;
+ const start=p.getPointAtLength(0),end=p.getPointAtLength(p.getTotalLength()),near=Math.hypot(start.x-end.x,start.y-end.y)*scale<15;
+ const r=mobile?4.5:5.5;
+ function dot(pt,radius,color,stroke,sw){
+ const d=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ for(const [k,v] of Object.entries({cx:pt.x,cy:pt.y,r:radius/scale,fill:color,stroke,'stroke-width':sw/scale}))d.setAttribute(k,v);
+ svg.append(d)}
+ dot(start,r,'#faf9f4','#9c682e',mobile?1.6:2);
+ if(near)dot(start,r*.48,'#a66c2e','none',0);
+ else dot(end,r,'#a66c2e','#faf9f4',mobile?1.6:2)
+}
+const mapWatcher=new ResizeObserver(()=>fit($('detail').firstElementChild));
+mapWatcher.observe($('detail').firstElementChild);
+
+const buttons=items.map((item,i)=>{
+ const b=document.createElement('button');b.title=item.date+' '+item.name;b.setAttribute('aria-label',b.title);b.innerHTML=art(item,true)+'<b></b><time>'+item.date+'</time>';nav.append(b);fit(b,true);
+ if(item.kind===132){
+ const mini=b.querySelector('.plaque-mini'),im=new Image();
+ mini.style.cssText='width:43px;height:41.52px;justify-self:center;align-self:center;grid-row:1';
+ im.onload=()=>{const g=mini.getContext('2d'),mask=new Path2D(plaqueShape);mask.addPath(openings);g.setTransform(160/290,0,0,155/280,80,77.5);g.clip(mask,'evenodd');g.drawImage(plaqueTexture(132,im,true),-145,-140,290,280)};
+ im.src='thumb132.webp'
+ }
+ b.onclick=()=>{choose(i);parent.postMessage({showMedal:true},'*')};return b
+});
+const rail=$('rail'),trail=$('trail'),lens=$('lens');
+let cols=8;
+function center(){
+ cols=innerWidth<=620?4:8;
+ buttons.forEach((b,i)=>{let row=Math.floor(i/cols);b.style.gridArea=(row+1)+' / '+(row%2?cols-i%cols:i%cols+1)});
+ const box=rail.getBoundingClientRect(),points=buttons.map(b=>{let r=b.querySelector('b').getBoundingClientRect();return [r.x+r.width/2-box.left,r.y+r.height/2-box.top]});
+ let d='M'+points[0],len=0,stop=0;
+ for(let i=1;i<points.length;i++){
+ const [x,y]=points[i], [u,v]=points[i-1];
+ if(i%cols===0){
+ const a=(i/cols)%2?box.width-2:2,rad=Math.min(23,Math.abs(a-x)-2),s=a>x?1:-1;
+ d+='H'+(a-s*rad)+'Q'+a+' '+v+' '+a+' '+(v+rad)+'V'+(y-rad)+'Q'+a+' '+y+' '+(a-s*rad)+' '+y+'H'+x
+ }else d+='H'+x
+ if(i===index){trail.firstElementChild.setAttribute('d',d);stop=trail.firstElementChild.getTotalLength()}
+ }
+ trail.firstElementChild.setAttribute('d',d);len=trail.firstElementChild.getTotalLength();
+ let path=trail.lastElementChild;path.setAttribute('d',d);path.style.strokeDasharray=len;path.style.strokeDashoffset=len-stop;
+}
+function zoom(on){stage.classList.toggle('zoom',on);lens.setAttribute('aria-pressed',String(on));lens.title=on?(english?'Close zoom':'退出放大'):(english?'Zoom in':'放大细看');lens.setAttribute('aria-label',lens.title);stage.style.setProperty('--ox','50%');stage.style.setProperty('--oy','50%')}
+lens.onclick=()=>zoom(!stage.classList.contains('zoom'));
+for(let type of ['pointerdown','pointerup','dblclick','keydown'])lens.addEventListener(type,e=>e.stopPropagation());
+function pan(e){let [x,y]=point(e);stage.style.setProperty('--ox',clamp(50+x*100,8,92)+'%');stage.style.setProperty('--oy',clamp(50+y*100,8,92)+'%')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')zoom(false)});
+const pair=document.querySelector('.pair');
+pair.addEventListener('pointermove',e=>{if(!less&&e.pointerType==='mouse'){const r=pair.getBoundingClientRect();pair.style.setProperty('--x',100*(e.clientX-r.x)/r.width+'%');pair.style.setProperty('--y',100*(e.clientY-r.y)/r.height+'%')}});
+new ResizeObserver(()=>parent.postMessage({galleryHeight:Math.ceil(main.getBoundingClientRect().height)},'*')).observe(main);
+window.addEventListener('message',e=>{if(e.source===parent)document.body.classList.toggle('dark',e.data?.theme==='dark')});
+const english=location.search.includes('en');
+if(english){
+ document.documentElement.lang='en';
+ document.querySelector('.tip').lastChild.textContent='Drag to rotate';
+ $('reset').lastChild.textContent='Reset';$('reset').title='Reset';
+ const names=['Healthy XMU 102 Campus Run','XMU Anniversary Campus Run','Xiamen Institute of Technology Marathon · Autumn','Xiamen Huandong Half Marathon','Xiamen Institute of Technology Marathon','Wuyuan Bay Fun Run','Xiamen University Campus Run','Huzhu Rainbow Run','Xiamen Institute of Technology Olympic Run','Xiamen Haicang Half Marathon','Fuzhou Marathon','Xiamen Huandong Half Marathon','Meishan Renshou Half Marathon','West Lake Half Marathon','Xiamen University Campus Run','Wuyuan Bay Fun Run · Third Edition'];
+ items.forEach((it,i)=>{it.name=names[i];it.city=({'厦门':'Xiamen','福州':'Fuzhou','眉山':'Meishan','杭州':'Hangzhou','青海 · 互助':'Huzhu','思明校区':'Siming Campus','翔安校区':"Xiang’an Campus"})[it.city]||it.city;if(it.km)it.km=it.km.replace('约','≈');buttons[i].title=it.date+' '+it.name;buttons[i].setAttribute('aria-label',buttons[i].title)})
+}
+
+// Image windows measured on the owner's unmodified 1706 x 1280 collection.
+const bibData={"0":["A9512","#09528b"],"1":["C1202",null],"102":["S295","#e7eef3"],"105":["E1977","#faf8ef"],"108":["B4002","#ede6d8"],"111":["F32638","#fffaf2"],"114":["B4002","#fdfbf4"],"120":["1624",null],"123":["B0082","#298dba"],"126":["C2122","#c92345"],"129":["B4862",null],"132":["A08523","#f6f2eb"],"135":["C72530",null],"140":["C33296",null],"144":["B0135",null],"147":["A9604",null]};
+const zone=document.querySelector('.bib-zone'),sheet=zone.querySelector('.bib-sheet'),obj=zone.querySelector('.bib-object');
+function showBib(item,changed){
+ const [number,paper]=bibData[item.kind];
+ const w=304,h=200,top=item.kind===132?49:0,bottom=({102:22,105:6,108:12,111:19,114:34,0:34,123:41,132:0,126:52})[item.kind]||0;
+
+ zone.setAttribute('aria-label',(english?'Race bib ':'参赛号码布')+number);zone.title=number;
+ const ink=paper||'#eee9db';
+ let trim='';
+ if(top)trim='<text x="152" y="24" font-size="13" text-anchor="middle" font-weight="bold" fill="#6e1f1c">2025厦门海沧半程马拉松赛</text><text x="152" y="40" font-size="16" fill="#342f29" font-weight="bold" text-anchor="middle">喻多多</text>';
+ if(bottom>13&&item.kind!==0)trim+='<path stroke="currentColor" opacity=".28" stroke-width="1" stroke-dasharray="3 3" d="M0 187H304"/>';
+ if(item.kind===123)trim+='<path fill="#3288b3" d="M0 152L88 159H0Z"/>';
+ if(item.kind===123)trim+='<path fill="#f4f2eb" d="M0 169H304V200H0Z"/>';
+ if(item.kind===126)trim+='<path fill="#fff9ee" d="M0 158H304V200H0Z"/>';
+ if([123,126,114].includes(item.kind))trim+='<path stroke="#ae9b83" opacity=".7" stroke-width="1" stroke-dasharray="3 3" d="M0 187H304"/>';
+ sheet.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 304 200" preserveAspectRatio="none"><rect width="304" height="200" fill="'+ink+'"/><svg y="'+top+'" width="304" height="'+(h-bottom-top)+'" overflow="hidden"><image href="bib-'+item.kind+'.webp" width="304" height="'+(h-bottom-top)+'" preserveAspectRatio="none"/></svg>'+trim+'</svg>';
+ if(changed&&!less){obj.getAnimations().forEach(a=>a.cancel());obj.animate([{transform:'translate3d(-9px,-12px,38px) rotate(-10deg)',opacity:.18},{transform:'translate3d(0,2px,0) rotate(-4deg)',opacity:1,offset:.72},{transform:'rotate(-5deg)'}],{duration:540,easing:'cubic-bezier(.22,.82,.24,1)'})}
+}
+zone.addEventListener('pointermove',e=>{
+ if(less)return;
+ const r=zone.getBoundingClientRect(),x=clamp((e.clientX-r.left)/r.width,0,1),y=clamp((e.clientY-r.top)/r.height,0,1);
+ for(const [name,v] of Object.entries({bx:x*100+'%',by:y*100+'%',dx:(x-.5)*14+'px',dy:(y-.5)*11+'px',rx:(.5-y)*11+'deg',ry:(x-.5)*15+'deg'}))zone.style.setProperty('--'+name,v)
+});
+zone.onpointerleave=()=>zone.removeAttribute('style');
+
+function choose(i){zoom(false);
+ if(!items[i])return;
+ const changed=i!==index,old=index;index=i;showBib(items[i],changed);
+ const item=items[i];main.classList.toggle('no-map',!item.path);only=item.kind==null;main.classList.toggle('only',only);
+ $('bigmap').innerHTML=only?art(item):'';if(only)fit($('bigmap'));
+ const graph=$('detail').firstElementChild;const side=n=>'<div class="opposite"><svg viewBox="0 0 180 180"><defs><clipPath id="alt'+n+'"><path clip-rule="evenodd" d="'+shapes[n][2]+'"/></clipPath></defs><image href="'+n+'.webp" clip-path="url(#alt'+n+')" width="180" height="180"/></svg></div>';
+ graph.innerHTML=item.path?art(item):side(reverseOf(item.kind));if(item.path)fit(graph);
+ $('detail').lastElementChild.innerHTML=!item.stops?side(faceOf(item.kind)):item.stops.split(' ').map(x=>'<i>'+x+'</i>').join(' ');
+ select(item.kind||0);
+ stage.tabIndex=only?-1:0;stage.setAttribute('aria-label',only?item.name+'路线图':stage.getAttribute('aria-label'));
+ $('date').textContent=item.date+'　'+item.city;$('name').innerHTML=item.name.replace('暨',innerWidth<600?'<br>暨':'<wbr>暨');$('date').innerHTML+='<em>'+(item.km??(item.kind===0?'5 km':'21.0975 km'))+'</em>';$('km').textContent=item.km??(item.kind===0?'5 km':'21.0975 km');$('km').hidden=item.km==='';$('km').style.display=item.km===''?'none':'';
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));$('prev').disabled=i===0;$('next').disabled=i===items.length-1;center(old>=0);
+ if(!less){const el=document.querySelector('.deck');el.getAnimations().forEach(a=>a.cancel());el.animate([{transform:'scale(.83)',opacity:.18},{transform:'translateX(0) scale(1)',opacity:1}],{duration:520,easing:'cubic-bezier(.18,.8,.24,1)'})}
+}
+$('reset').onclick=()=>choose(index);$('prev').onclick=()=>choose(index-1);$('next').onclick=()=>choose(index+1);
+nav.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();let i=e.key==='Home'?0:e.key==='End'?items.length-1:clamp(index+((e.key==='ArrowLeft'?-1:1)*(Math.floor(index/cols)%2?-1:1)),0,items.length-1);choose(i);buttons[i].focus({preventScroll:true})}};
+window.addEventListener('resize',()=>center(false));
+
+function point(e){let b=stage.getBoundingClientRect();return [(e.clientX-b.left-b.width/2)/b.width,(e.clientY-b.top-b.height/2)/b.height]}
+$('fold').onclick=toggle;stage.onpointerdown=e=>{
+ if(stage.classList.contains("zoom")){stage.setPointerCapture(e.pointerId);pan(e);return}if(only||!e.isPrimary||e.button!==0)return;stage.setPointerCapture(e.pointerId);tap=[e.clientX,e.clientY];
+ const [x,y]=point(e);drag={x,y,roll:Math.hypot(x,y)>.308,t:e.timeStamp};velocity=[0,0,0]
+};
+stage.onpointermove=e=>{
+ if(stage.classList.contains("zoom")){pan(e);return}if(!drag||!e.isPrimary)return;
+ if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])<5)return;tap=null;const [x,y]=point(e),dx=x-drag.x,dy=y-drag.y;
+ let v=drag.roll?[0,0,Math.atan2(drag.x*y-drag.y*x,drag.x*x+drag.y*y)]:[-dy*tau,dx*tau,0];
+ if(drag.roll&&Math.hypot(x,y)<.08)v=[0,0,0];
+ rotate(...v);velocity=v.map(f=>clamp(f*1000/Math.max(12,e.timeStamp-drag.t),-3,3));Object.assign(drag,{x,y,t:e.timeStamp})
+};
+stage.onpointerup=e=>{if(tap&&e.isPrimary&&drag){toggle();tap=null;}if(!drag||!e.isPrimary)return;if(less||e.timeStamp-drag.t>60)velocity=[0,0,0];drag=null;wake()};
+stage.onlostpointercapture=()=>{if(drag){drag=null;velocity=[0,0,0]}};
+stage.onkeydown=e=>{if(race&&(e.key==="Enter"||e.key===" ")){e.preventDefault();if(!e.repeat)toggle();return}let keys={ArrowUp:[1,0,0],ArrowDown:[-1,0,0],ArrowLeft:[0,-1,0],ArrowRight:[0,1,0],q:[0,0,-1],e:[0,0,1]};if(e.key==='Home'){choose(index);return}if(!Object.hasOwn(keys,e.key))return;e.preventDefault();rotate(...keys[e.key].map(v=>v*Math.PI/12))};
+stage.ondblclick=()=>choose(index);
+new IntersectionObserver(([entry])=>{active=entry.isIntersecting;if(active)wake()}).observe(stage);choose(items.findIndex(x=>x.kind===0))
+</script></html>
