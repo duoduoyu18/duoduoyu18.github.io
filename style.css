@@ -146,5 +146,6 @@ header nav{--nav-icon-size:2.4rem}
 }
 
 #running{scroll-margin-top:9rem}
-#gallery{border:0;display:block;width:100%;height:690px;color-scheme:normal;margin-top:var(--space-group)}
+.running-trail{margin-top:var(--space-group)}
+#gallery{border:0;display:block;width:100%;height:690px;color-scheme:normal;margin-top:var(--space-line)}
 @media(max-width:650px){#gallery{height:900px}}

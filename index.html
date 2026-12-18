@@ -12,7 +12,7 @@
 {"@context":"https://schema.org","@type":"ProfilePage","url":"https://duoduoyu18.github.io/","mainEntity":{"@type":"Person","@id":"https://duoduoyu18.github.io/#duoduo-yu","name":"喻多多","alternateName":"Duoduo Yu","url":"https://duoduoyu18.github.io/","sameAs":["https://www.linkedin.com/in/duoduoyu18/"],"knowsAbout":["资本市场","ETF","企业创新"]}}
 </script>
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=running-inline-2">
+<link rel="stylesheet" href="style.css?v=running-trail-3">
 <script src="theme.js"></script>
 <script defer src="linkedin.js?v=single"></script>
 <header><nav aria-label="主页导航"><a class="nav-name" href="#"><img class="nav-avatar" src="assets/avatar.jpg?v=b6f918be05" alt="" width="26" height="26">喻多多</a><div class="nav-links"><a href="#education">学历背景</a><a href="#projects">项目经历</a><a href="#research">学术研究</a><a href="#life">生活爱好</a>
@@ -72,7 +72,8 @@
       <h3>跑步</h3>
       <p>日常偏爱晨跑，半马个人最好成绩（PB）为1:40:05，平均配速为4:45/km。<a href="https://www.gagarun.com/zh/blog/half-marathon-average-time-by-age-chart#:~:text=%E5%A5%B3%E5%AD%90%E7%B2%BE%E8%8B%B1%E7%BA%A7">女子大众一级参考线：1:45:00</a></p>
       <img class="activity-photo" src="assets/running.webp" alt="喻多多在半马赛场" width="760" height="760" loading="lazy" decoding="async">
-      <iframe id="gallery" title="跑步奖牌与赛道" data-src="medals/index.html?v=2" loading="lazy"></iframe></article>
+      <h3 class="running-trail">奔跑足迹</h3>
+      <iframe id="gallery" title="跑步奖牌与赛道" data-src="medals/index.html?v=9" loading="lazy"></iframe></article>
     <article><h3>动感单车</h3><p>动感单车朋辈课堂教练（2024-2026），累计教学学时109个。</p><img class="activity-photo" src="assets/cycling.webp" alt="喻多多带领动感单车课" width="570" height="760" loading="lazy" decoding="async"></article>
     <article><h3>其他爱好</h3><p>自由泳、古典吉他、架子鼓</p></article></div>
   </section>
@@ -96,5 +97,5 @@ window.addEventListener('load',()=>{
  if(window.requestIdleCallback)requestIdleCallback(loadGallery,{timeout:1800});
  else setTimeout(loadGallery,750);
 },{once:true});
-new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});window.addEventListener('message',e=>{if(e.source!==frame.contentWindow)return;if(e.data?.showMedal){let r=frame.getBoundingClientRect(),h=document.querySelector("header").getBoundingClientRect().bottom+10;if(r.top<h-65)window.scrollBy({top:r.top-h,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}if(Number.isFinite(e.data?.galleryHeight)){frame.style.height=Math.min(1600,Math.max(350,e.data.galleryHeight))+'px';sync()}})})();
+new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});window.addEventListener('message',e=>{if(e.source!==frame.contentWindow)return;if(e.data?.showMedal){let r=document.querySelector(".running-trail").getBoundingClientRect(),h=document.querySelector("header").getBoundingClientRect().bottom+14;if(r.top<h-2)window.scrollBy({top:r.top-h,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}if(Number.isFinite(e.data?.galleryHeight)){frame.style.height=Math.min(1600,Math.max(350,e.data.galleryHeight))+'px';sync()}})})();
 </script></html>
