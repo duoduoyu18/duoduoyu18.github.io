@@ -718,7 +718,7 @@ const sideSpec={
  0:[15,'brass',4,1,null,'facet'],123:[9,'gold',1,1,null,'flat'],
  129:[12,'gold',2,3,null,'enamel'],135:[12,'nickel',5,2,null,'polish'],
  126:[16,'pewter',2,2,null,'cast'],1:[17,'rose',3,2,.5,'reed'],
- 144:[15,'brass',3,3,null,'sun'],150:[11.7,'pewter',1.7,3,.21,'enamel'],147:[10,'gold',2,1,null,'satin']
+ 144:[15,'brass',3,3,null,'sun'],150:[16,'pewter',1.6,1.5,null,'enamel'],147:[10,'gold',2,1,null,'satin']
 };
 const alloys={nickel:[192,189,185],pewter:[166,159,148],brass:[208,151,64],gold:[222,165,66],rose:[208,153,119]};
 const outlines=new Map();
@@ -891,6 +891,7 @@ async function prepare(kind,pos){
   const small=previews[n]=new Image();small.onload=wake;small.src=thumbURLs[n];
  }
  if(!await photo(n,'high')||turn!==generation)return;
+ if(kind===150&&!hdFace)(window.requestIdleCallback||window.setTimeout)(warmHuandong);
  await photo(reverseOf(kind));
  if(turn!==generation||limited())return;
  const order=items.map((_,i)=>i).filter(i=>i!==pos).sort((a,b)=>Math.abs(a-pos)-Math.abs(b-pos));
@@ -935,6 +936,88 @@ function alignReverse(c,id){
  const scale=span/size,delta=(scale-1)*weight,shift=(mid-other*scale)*weight;
  c.transform(1+delta*x*x,delta*x*y,delta*x*y,1+delta*y*y,shift*x,shift*y)
 }
+// Huandong 2026. The photographed blank is about one tenth of the diameter.
+// Heights are in medal coordinates, estimated from the single side photograph.
+let hdFace;
+function huandongField(img){
+ const N=innerWidth<600?420:640,half=N/2,scale=half/160.55;
+ const tile=document.createElement('canvas');tile.width=tile.height=N;
+ const g=tile.getContext('2d');
+ g.drawImage(surface(img),.025*img.naturalWidth,.025*img.naturalHeight,.95*img.naturalWidth,.95*img.naturalHeight,0,0,N,N);
+ const rgb=g.getImageData(0,0,N,N).data,h=new Float32Array(N*N);
+ function ramp(x){x=clamp(x,0,1);return x*x*(3-2*x)}
+ function band(d,w){return ramp(1-Math.abs(d)/w)}
+ // Compute the smooth height field at half resolution, then interpolate.
+ const m=N/2,small=new Float32Array(m*m);
+ for(let j=0;j<m;j++)for(let i=0;i<m;i++){
+  const k=j*m+i,x=(2*i+1-half)/scale,y=(2*j+1-half)/scale,r=Math.sqrt(x*x+y*y);
+  if(r>160.55)continue;
+  const a=Math.atan2(y,x),wave=Math.cos(12*a+.21),lip=141+10*wave;
+  // A continuous raised, rolled silver rim surrounds the twelve enamel inlays.
+  const ring=band(r-lip,5.4),inlay=ramp((r-lip-1)/3)*ramp((157-r)/2.8);
+  const petalRadius=91+4.6*Math.cos(12*Math.atan2(y-1,x+3)+.2);
+  const pr=Math.hypot(x+3,y-1),d=pr-petalRadius;
+  const flower=ramp((2-d)/5)*(3.1+2.4*band(d+5,8)+1.2*band(d+16,6));
+  const hub=Math.hypot(x+4,y-1);
+  const rings=band(hub-64,2.3)+band(hub-60,1.9)+band(hub-53,1.9)+band(hub-39,1.7)+band(hub-34,1.7);
+  const grooves=.46*(1+Math.cos(168*a))*ramp((d-2)/6)*ramp((lip-r-5)/6);
+  const height=Math.max(9.8*ring,5.7*inlay,flower+1.9*ramp((66-hub)/4)+1.15*rings,grooves);
+  small[k]=height*scale;
+ }
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+  const x=clamp(i*.5-.25,0,m-1.001),y=clamp(j*.5-.25,0,m-1.001),k=(y|0)*m+(x|0),a=x%1,b=y%1;
+  h[j*N+i]=(small[k]*(1-a)+small[k+1]*a)*(1-b)+(small[k+m]*(1-a)+small[k+m+1]*a)*b
+ }
+ const screen=document.createElement('canvas');screen.width=N;screen.height=N+48;
+ const ctx=screen.getContext('2d'),frame=ctx.createImageData(N,N+48);
+ return {N,half,scale,h,rgb,screen,ctx,frame}
+}
+function huandongRelief(c,z){
+ const tilt=Math.hypot(R[2],R[5]);
+ if(!pics[150]?.naturalWidth||tilt<.015)return;
+ const {N,half,scale,h,rgb,screen,ctx,frame}=hdFace??=huandongField(pics[150]);
+ const dx=R[2]/tilt,dy=R[5]/tilt,u=R[6]/tilt,v=R[7]/tilt;
+ // In this basis, displacement is along one screen axis. Traverse each
+ // cross-section from far to near so that the raised lips hide the recesses.
+ const buf=frame.data,mid=half+24,cos=R[8],span=Math.ceil(half*Math.abs(cos))+23;
+ buf.fill(0,4*N*(mid-span),4*N*(mid+span));
+ const ax=dy*R[0]-dx*R[3],ay=dy*R[1]-dx*R[4];
+ for(let i=0;i<N;i++){
+  const x=i+.5-half,b=Math.sqrt(half*half-x*x);
+  let px=half-.5+ax*x-u*(b-.5),py=half-.5+ay*x-v*(b-.5),prev=mid+cos*b;
+  for(let t=-b+.5;t<b;t++,px+=u,py+=v){
+   const ix=Math.min(N-2,px|0),iy=Math.min(N-2,py|0),k=iy*N+ix,fx=px-ix,fy=py-iy;
+   const z0=h[k]+fx*(h[k+1]-h[k]),z1=h[k+N]+fx*(h[k+N+1]-h[k+N]);
+   const height=z0+fy*(z1-z0)||0;
+   const y=mid-t*cos+height*tilt;
+   const stop=Math.round(y),start=Math.round(prev);
+   if(stop<start){
+    const p=4*k,down=p+N*4;
+    const steep=Math.min(1,Math.max(0,(prev-y-cos)*.44));
+    const light=1+steep*(.12-.19*dx-.12*dy-.13*x/half);
+    const w0=(1-fx)*(1-fy)*light,w1=fx*(1-fy)*light,w2=(1-fx)*fy*light,w3=fx*fy*light;
+    const red=rgb[p]*w0+rgb[p+4]*w1+rgb[down]*w2+rgb[down+4]*w3;
+    const green=rgb[p+1]*w0+rgb[p+5]*w1+rgb[down+1]*w2+rgb[down+5]*w3;
+    const blue=rgb[p+2]*w0+rgb[p+6]*w1+rgb[down+2]*w2+rgb[down+6]*w3;
+    for(let j=stop;j<start;j++){
+     const q=(j*N+i)*4;
+     buf[q]=red;buf[q+1]=green;buf[q+2]=blue;buf[q+3]=255
+    }
+   }
+   prev=y
+  }
+ }
+ ctx.putImageData(frame,0,0,0,mid-span,N,2*span);
+ c.save();c.globalAlpha=clamp((tilt-.015)/.16,0,1);
+ c.transform(dy,-dx,dx,dy,R[2]*z,R[5]*z);
+ c.drawImage(screen,0,mid-span,N,2*span,-half/scale,-span/scale,N/scale,2*span/scale);
+ c.restore()
+}
+
+function warmHuandong(){
+ if(!hdFace&&race===150&&pics[150]?.naturalWidth)hdFace=huandongField(pics[150])
+}
+
 function render(){if(only)return;
  const rev=R[8]<0,n=rev?reverseOf(race):faceOf(race),img=pics[n];if(!img?.naturalWidth){if(!rev)preview();return}
  if(back===null||back!==rev&&Math.abs(R[8])>.11){back=rev;details(rev)}
@@ -951,9 +1034,14 @@ function render(){if(only)return;
  const finishWall=apertures[n]&&Math.abs(R[8])>=.012?apertureMask(c,apertures[n],
   new DOMMatrix([R[0]*sign*338/w,R[3]*sign*338/w,R[1]*338/h,R[4]*338/h,z*R[2],z*R[5]]).translate(-w/2,-h/2),
   -z*R[2]*.54,-z*R[5]*.54):null;
- edgeBand(c,n,w,h,depth,spec,sign);finishWall?.();if(Math.abs(R[8])<.012)return;
+ if(race===150&&rev)huandongRelief(c,depth);
+ if(race===150)edgeBand(c,n,w,h,depth,spec,sign,R,16,39);
+ else edgeBand(c,n,w,h,depth,spec,sign);
+ finishWall?.();
+ if(race===150&&!rev&&Math.hypot(R[2],R[5])>=.175){huandongRelief(c,depth);return}
+ if(Math.abs(R[8])<.012)return;
  plane(sign*depth);c.clip(paths[n],'evenodd');c.drawImage(surface(img),0,0,w,h);if(!race)glass(c,n);if(special())spinner(c,n,rev);
- shine(c,0,0,w,h);let edge=c.createLinearGradient(0,0,w,h);([102,105,111,126,135,150].includes(race)?['#fffdf5a1','#4c454355','#fffffb94','#544c4860','#fdfbfb83']:['#fff4cc99','#482b1766','#fffce5a0','#4a28166b','#ffedbf91']).forEach((v,i)=>edge.addColorStop(i/4,v));c.strokeStyle=edge;c.lineWidth=w*(rev?.0065:.008);c.stroke(paths[n]);c.restore()
+ shine(c,0,0,w,h);let edge=c.createLinearGradient(0,0,w,h);([102,105,111,126,135,150].includes(race)?['#fffdf5a1','#4c454355','#fffffb94','#544c4860','#fdfbfb83']:['#fff4cc99','#482b1766','#fffce5a0','#4a28166b','#ffedbf91']).forEach((v,i)=>edge.addColorStop(i/4,v));c.strokeStyle=edge;c.lineWidth=w*(rev?.0065:.008);c.stroke(paths[n]);c.restore();if(race===150&&!rev)huandongRelief(c,depth)
 }
 function wake(){if(!frame&&active)frame=requestAnimationFrame(loop)}
 // Return the outer pose to identity on the shortest rotation arc.
